@@ -1,4 +1,5 @@
 ﻿using System;
+using TastyCoffee.Services;
 using Xamarin.Forms;
 using Xamarin.Forms.Xaml;
 
@@ -6,11 +7,18 @@ namespace TastyCoffee
 {
     public partial class App : Application
     {
+        /// <summary>
+        /// Глобальный доступ к базе данных
+        /// </summary>
+        public static DatabaseService Database { get; private set; }
+
         public App()
         {
             InitializeComponent();
 
-            MainPage = new MainPage();
+            Database = new DatabaseService();
+
+            MainPage = new NavigationPage(new MainPage());
         }
 
         protected override void OnStart()
