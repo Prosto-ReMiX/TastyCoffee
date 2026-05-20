@@ -3,7 +3,7 @@ using TastyCoffee.Services;
 using Xamarin.Forms;
 using Xamarin.Forms.Xaml;
 
-namespace TastyCoffee
+namespace TastyCoffee.Views
 {
     public partial class App : Application
     {

@@ -1,56 +1,63 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="TastyCoffee.Views.MainPage"
-             BackgroundColor="White"
-             NavigationPage.HasNavigationBar="False">
+<ContentPage
+    x:Class="TastyCoffee.Views.MainPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="White"
+    NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Content>
-        <StackLayout Padding="30"
-                     VerticalOptions="Center"
-                     Spacing="25">
+        <StackLayout
+            Padding="30"
+            Spacing="25"
+            VerticalOptions="Center">
 
-            <!-- Иконка приложения -->
-            <Image Source="coffee_logo.png"
-                   HeightRequest="160"
-                   WidthRequest="160"
-                   HorizontalOptions="Center" />
+            <!--  Иконка приложения  -->
+            <Image
+                HeightRequest="160"
+                HorizontalOptions="Center"
+                Source="coffee_logo.png"
+                WidthRequest="160" />
 
-            <!-- Название -->
-            <Label Text="TastyCoffee"
-                   FontSize="32"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   TextColor="Black" />
+            <!--  Название  -->
+            <Label
+                FontAttributes="Bold"
+                FontSize="32"
+                HorizontalOptions="Center"
+                Text="TastyCoffee"
+                TextColor="Black" />
 
-            <!-- Кнопка авторизации -->
-            <Button Text="Авторизация"
-                    BackgroundColor="Black"
-                    TextColor="White"
-                    CornerRadius="15"
-                    HeightRequest="55"
-                    FontSize="18"
-                    Clicked="OnLoginClicked" />
+            <!--  Кнопка авторизации  -->
+            <Button
+                BackgroundColor="Black"
+                Clicked="OnLoginClicked"
+                CornerRadius="15"
+                FontSize="18"
+                HeightRequest="55"
+                Text="Авторизация"
+                TextColor="White" />
 
-            <!-- Кнопка регистрации -->
-            <Button Text="Регистрация"
-                    BackgroundColor="White"
-                    TextColor="Black"
-                    BorderColor="Black"
-                    BorderWidth="2"
-                    CornerRadius="15"
-                    HeightRequest="55"
-                    FontSize="18"
-                    Clicked="OnRegisterClicked" />
+            <!--  Кнопка регистрации  -->
+            <Button
+                BackgroundColor="White"
+                BorderColor="Black"
+                BorderWidth="2"
+                Clicked="OnRegisterClicked"
+                CornerRadius="15"
+                FontSize="18"
+                HeightRequest="55"
+                Text="Регистрация"
+                TextColor="Black" />
 
-            <!-- Кнопка справки -->
-            <Button Text="Справка"
-                    BackgroundColor="Black"
-                    TextColor="White"
-                    CornerRadius="15"
-                    HeightRequest="50"
-                    FontSize="16"
-                    Clicked="OnHelpClicked" />
+            <!--  Кнопка справки  -->
+            <Button
+                BackgroundColor="Black"
+                Clicked="OnHelpClicked"
+                CornerRadius="15"
+                FontSize="16"
+                HeightRequest="50"
+                Text="Справка"
+                TextColor="White" />
 
         </StackLayout>
     </ContentPage.Content>
