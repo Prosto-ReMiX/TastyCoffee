@@ -17,7 +17,7 @@
             <Image
                 HeightRequest="160"
                 HorizontalOptions="Center"
-                Source="tasty_coffee_logo.png"
+                Source="tasty_coffee_logo.jpg"
                 WidthRequest="160" />
 
             <!--  Название  -->
