@@ -1,0 +1,35 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37301.10 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TastyCoffee.Android", "TastyCoffee\TastyCoffee.Android\TastyCoffee.Android.csproj", "{FE9A172B-22B3-423E-815C-A8C57206ADA7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TastyCoffee", "TastyCoffee\TastyCoffee\TastyCoffee.csproj", "{DCA0481F-735D-460C-95CE-6D8A70282C89}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FE9A172B-22B3-423E-815C-A8C57206ADA7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE9A172B-22B3-423E-815C-A8C57206ADA7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE9A172B-22B3-423E-815C-A8C57206ADA7}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{FE9A172B-22B3-423E-815C-A8C57206ADA7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE9A172B-22B3-423E-815C-A8C57206ADA7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE9A172B-22B3-423E-815C-A8C57206ADA7}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{DCA0481F-735D-460C-95CE-6D8A70282C89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCA0481F-735D-460C-95CE-6D8A70282C89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCA0481F-735D-460C-95CE-6D8A70282C89}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{DCA0481F-735D-460C-95CE-6D8A70282C89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCA0481F-735D-460C-95CE-6D8A70282C89}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DCA0481F-735D-460C-95CE-6D8A70282C89}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E32458B4-2A78-4441-8ECF-3D37F2B5F044}
+	EndGlobalSection
+EndGlobal
