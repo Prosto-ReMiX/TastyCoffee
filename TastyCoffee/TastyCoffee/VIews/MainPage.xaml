@@ -4,6 +4,7 @@
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     BackgroundColor="White"
+    IconImageSource="tasty_coffee_logo.ico"
     NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Content>
@@ -16,7 +17,7 @@
             <Image
                 HeightRequest="160"
                 HorizontalOptions="Center"
-                Source="coffee_logo.png"
+                Source="tasty_coffee_logo.png"
                 WidthRequest="160" />
 
             <!--  Название  -->
