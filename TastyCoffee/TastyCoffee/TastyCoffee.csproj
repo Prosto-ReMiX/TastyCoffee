@@ -12,8 +12,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resources\Icons\tasty_coffee_logo.ico" />
-    <None Remove="Resources\Images\tasty_coffee_logo.jpg" />
     <None Remove="Resources\Images\tasty_coffee_logo.png" />
   </ItemGroup>
 
@@ -24,13 +22,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Resources\Icons\" />
     <Folder Include="ViewModels\" />
     <Folder Include="Views\" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\Icons\tasty_coffee_logo.ico" />
-    <Resource Include="Resources\Images\tasty_coffee_logo.jpg" />
     <Resource Include="Resources\Images\tasty_coffee_logo.png" />
   </ItemGroup>
 </Project>
