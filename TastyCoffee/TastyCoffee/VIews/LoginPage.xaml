@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TastyCoffee.Views.LoginPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <StackLayout Padding="30" VerticalOptions="Center">
+
+        <Label
+            FontSize="28"
+            HorizontalOptions="Center"
+            Text="Авторизация" />
+
+        <Entry x:Name="EmailEntry" Placeholder="Email" />
+
+        <Entry
+            x:Name="PasswordEntry"
+            IsPassword="True"
+            Placeholder="Пароль" />
+
+        <Button
+            BackgroundColor="Black"
+            Clicked="LoginClicked"
+            Text="Войти"
+            TextColor="White" />
+    </StackLayout>
+
+</ContentPage>

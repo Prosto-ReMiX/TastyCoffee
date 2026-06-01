@@ -64,13 +64,61 @@ namespace TastyCoffee.Services
         {
             return await _database.UpdateAsync(user);
         }
-
+ 
         /// <summary>
         /// Удалить пользователя
         /// </summary>
         public async Task<int> DeleteUserAsync(User user)
         {
             return await _database.DeleteAsync(user);
+        }
+
+        /// <summary>
+        /// Авторизация пользователя
+        /// </summary>
+        /// <param name="email"></param>
+        /// <param name="password"></param>
+        /// <returns></returns>
+        public async Task<User> LoginAsync(string email, string password)
+        {
+            User user = await _database.Table<User>()
+                .FirstOrDefaultAsync(
+                    u => u.Email == email);
+
+            if (user == null)
+                return null;
+
+            bool valid = PasswordService.VerifyPassword(password, user.Password);
+
+            return valid ? user : null;
+        }
+
+        /// <summary>
+        /// Проверка существования пользователя
+        /// </summary>
+        /// <param name="email"></param>
+        /// <returns></returns>
+        public async Task<bool> UserExistsAsync(string email)
+        {
+            var user = await _database.Table<User>()
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            return user != null;
+        }
+
+        /// <summary>
+        /// Регистрация пользователя
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        public async Task<bool> RegisterUserAsync(User user)
+        {
+            if (await UserExistsAsync(user.Email))
+                return false;
+
+            await _database.InsertAsync(user);
+
+            return true;
         }
 
         #endregion

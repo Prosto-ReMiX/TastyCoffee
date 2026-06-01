@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TastyCoffee.ViewModels;
 using Xamarin.Forms;
 using Xamarin.Forms.Xaml;
 
@@ -15,6 +16,7 @@ namespace TastyCoffee.Views
         public MainPage()
         {
             InitializeComponent();
+            BindingContext = new MainViewModel();
         }
 
         /// <summary>
@@ -22,10 +24,7 @@ namespace TastyCoffee.Views
         /// </summary>
         private async void OnLoginClicked(object sender, EventArgs e)
         {
-            await DisplayAlert("Авторизация", "Открытие окна авторизации", "OK");
-
-            // TODO:
-            // await Navigation.PushAsync(new LoginPage());
+            await Navigation.PushAsync(new LoginPage());
         }
 
         /// <summary>
@@ -33,10 +32,7 @@ namespace TastyCoffee.Views
         /// </summary>
         private async void OnRegisterClicked(object sender, EventArgs e)
         {
-            await DisplayAlert("Регистрация", "Открытие окна регистрации", "OK");
-
-            // TODO:
-            // await Navigation.PushAsync(new RegisterPage());
+            await Navigation.PushAsync(new RegisterPage());
         }
 
         /// <summary>

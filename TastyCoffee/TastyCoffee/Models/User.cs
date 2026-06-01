@@ -56,6 +56,10 @@ namespace TastyCoffee.Models
         [Unique]
         public string Phone { get; set; }
 
+        [NotNull]
+        [MaxLength(100)]
+        public string Password { get; set; }
+
         /// <summary>
         /// Электронная почта
         /// </summary>

@@ -1,0 +1,35 @@
+﻿<ContentPage
+    x:Class="TastyCoffee.Views.RegisterPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <ScrollView>
+        <StackLayout Padding="30">
+
+            <Label
+                FontSize="28"
+                HorizontalOptions="Center"
+                Text="Регистрация" />
+
+            <Entry x:Name="FirstNameEntry" Placeholder="Имя" />
+
+            <Entry x:Name="LastNameEntry" Placeholder="Фамилия" />
+
+            <Entry x:Name="EmailEntry" Placeholder="Email" />
+
+            <Entry x:Name="PhoneEntry" Placeholder="Телефон" />
+
+            <Entry
+                x:Name="PasswordEntry"
+                IsPassword="True"
+                Placeholder="Пароль" />
+
+            <Button
+                BackgroundColor="Black"
+                Clicked="RegisterClicked"
+                Text="Зарегистрироваться"
+                TextColor="White" />
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

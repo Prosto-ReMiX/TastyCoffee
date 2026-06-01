@@ -12,13 +12,12 @@
             Spacing="25"
             VerticalOptions="Center">
 
-            <!--  Иконка приложения
+            <!--  Логотип  -->
             <Image
                 HeightRequest="160"
                 HorizontalOptions="Center"
                 Source="tasty_coffee_logo.png"
                 WidthRequest="160" />
-            -->
 
             <!--  Название  -->
             <Label
@@ -28,32 +27,32 @@
                 Text="TastyCoffee"
                 TextColor="Black" />
 
-            <!--  Кнопка авторизации  -->
+            <!--  Авторизация  -->
             <Button
                 BackgroundColor="Black"
-                Clicked="OnLoginClicked"
+                Command="{Binding OpenLoginCommand}"
                 CornerRadius="15"
                 FontSize="18"
                 HeightRequest="55"
                 Text="Авторизация"
                 TextColor="White" />
 
-            <!--  Кнопка регистрации  -->
+            <!--  Регистрация  -->
             <Button
                 BackgroundColor="White"
                 BorderColor="Black"
                 BorderWidth="2"
-                Clicked="OnRegisterClicked"
+                Command="{Binding OpenRegisterCommand}"
                 CornerRadius="15"
                 FontSize="18"
                 HeightRequest="55"
                 Text="Регистрация"
                 TextColor="Black" />
 
-            <!--  Кнопка справки  -->
+            <!--  Справка  -->
             <Button
                 BackgroundColor="Black"
-                Clicked="OnHelpClicked"
+                Command="{Binding OpenHelpCommand}"
                 CornerRadius="15"
                 FontSize="16"
                 HeightRequest="50"
@@ -62,4 +61,5 @@
 
         </StackLayout>
     </ContentPage.Content>
+
 </ContentPage>
