@@ -1,6 +1,4 @@
-﻿using BCrypt.Net;
-
-namespace TastyCoffee.Services
+﻿namespace TastyCoffee.Services
 {
     public static class PasswordService
     {

@@ -2,14 +2,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using System.Threading.Tasks;
 using TastyCoffee.Models;
 
 namespace TastyCoffee.Services
 {
     /// <summary>
-    /// Сервис для работы с SQLite базой данных
+    /// Сервис для работы с SQLite базой данных.
     /// </summary>
     public class DatabaseService
     {

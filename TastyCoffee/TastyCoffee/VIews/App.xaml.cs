@@ -1,7 +1,5 @@
-﻿using System;
-using TastyCoffee.Services;
+﻿using TastyCoffee.Services;
 using Xamarin.Forms;
-using Xamarin.Forms.Xaml;
 
 namespace TastyCoffee.Views
 {
