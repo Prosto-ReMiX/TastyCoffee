@@ -49,6 +49,18 @@
                 Text="Регистрация"
                 TextColor="Black" />
 
+            <!--  Гость  -->
+            <Button
+                BackgroundColor="White"
+                BorderColor="Black"
+                BorderWidth="2"
+                Command="{Binding OpenGuestCommand}"
+                CornerRadius="15"
+                FontSize="18"
+                HeightRequest="55"
+                Text="Войти как гость"
+                TextColor="Black" />
+
             <!--  Справка  -->
             <Button
                 BackgroundColor="Black"

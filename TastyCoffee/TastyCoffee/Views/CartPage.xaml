@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TastyCoffee.Views.CartPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Корзина">
+    <StackLayout Padding="20">
+        <Label
+            FontAttributes="Bold"
+            FontSize="28"
+            HorizontalOptions="Center"
+            Text="Корзина" />
+        <CollectionView />
+        <Label
+            FontSize="20"
+            HorizontalOptions="End"
+            Text="Итого: 0 ₽" />
+        <Button
+            BackgroundColor="Black"
+            Text="Оформить заказ"
+            TextColor="White" />
+    </StackLayout>
+</ContentPage>

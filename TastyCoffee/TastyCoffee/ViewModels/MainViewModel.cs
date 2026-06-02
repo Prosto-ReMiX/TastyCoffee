@@ -8,6 +8,7 @@ namespace TastyCoffee.ViewModels
     {
         public ICommand OpenLoginCommand { get; }
         public ICommand OpenRegisterCommand { get; }
+        public ICommand OpenGuestCommand { get; }
         public ICommand OpenHelpCommand { get; }
 
         public MainViewModel()
@@ -30,6 +31,13 @@ namespace TastyCoffee.ViewModels
                     "Справка",
                     "Мобильный клиент TastyCoffee.\nВерсия 1.0",
                     "OK");
+            });
+
+            OpenGuestCommand = new Command(async () =>
+            {
+                Application.Current.MainPage =
+                    new NavigationPage(
+                        new MainTabsPage());
             });
         }
     }

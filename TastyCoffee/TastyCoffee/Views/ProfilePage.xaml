@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TastyCoffee.Views.ProfilePage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Профиль">
+
+    <StackLayout Padding="20" Spacing="15">
+
+        <Label
+            FontAttributes="Bold"
+            FontSize="28"
+            HorizontalOptions="Center"
+            Text="Профиль" />
+
+        <Frame BorderColor="Black">
+
+            <StackLayout>
+
+                <Label Text="Имя:" />
+                <Label Text="Иван" />
+
+                <Label Text="Фамилия:" />
+                <Label Text="Иванов" />
+
+                <Label Text="Email:" />
+                <Label Text="ivan@mail.ru" />
+
+                <Label Text="Телефон:" />
+                <Label Text="+79999999999" />
+
+            </StackLayout>
+
+        </Frame>
+
+        <Button
+            BackgroundColor="Black"
+            Text="Редактировать профиль"
+            TextColor="White" />
+
+    </StackLayout>
+
+</ContentPage>
