@@ -35,10 +35,7 @@ namespace TastyCoffee.ViewModels
 
         private void LoadUser()
         {
-            IsGuest =
-                App.CurrentUser?.Role ==
-                UserRole.Guest;
-
+            IsGuest = App.CurrentUser?.Role == UserRole.Guest;
             AccountTitle = "Аккаунт";
         }
     }

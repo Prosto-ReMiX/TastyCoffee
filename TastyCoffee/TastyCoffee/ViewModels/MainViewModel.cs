@@ -1,6 +1,7 @@
 ﻿using System.Windows.Input;
 using Xamarin.Forms;
 using TastyCoffee.Views;
+using TastyCoffee.Models;
 
 namespace TastyCoffee.ViewModels
 {
@@ -35,6 +36,16 @@ namespace TastyCoffee.ViewModels
 
             OpenGuestCommand = new Command(() =>
             {
+                App.CurrentUser = new User()
+                {
+                    Id = 0,
+                    FirstName = string.Empty,
+                    LastName = string.Empty,
+                    Email = string.Empty,
+                    Address = string.Empty,
+                    Phone = string.Empty,
+                    Role = UserRole.Guest
+                };
                 Application.Current.MainPage =
                     new NavigationPage(
                         new MainTabsPage());
