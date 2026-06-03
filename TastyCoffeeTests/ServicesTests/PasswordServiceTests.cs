@@ -1,4 +1,3 @@
-
 using TastyCoffee.Services;
 
 namespace TastyCoffeeTests.ServicesTests

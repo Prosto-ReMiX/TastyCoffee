@@ -1,4 +1,5 @@
-﻿using TastyCoffee.Services;
+﻿using TastyCoffee.Models;
+using TastyCoffee.Services;
 using Xamarin.Forms;
 
 namespace TastyCoffee.Views
@@ -9,6 +10,11 @@ namespace TastyCoffee.Views
         /// Глобальный доступ к базе данных
         /// </summary>
         public static DatabaseService Database { get; private set; }
+
+        /// <summary>
+        /// Текущий пользователь
+        /// </summary>
+        public static User CurrentUser { get; set; }
 
         public App()
         {

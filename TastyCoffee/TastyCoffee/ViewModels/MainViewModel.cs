@@ -33,7 +33,7 @@ namespace TastyCoffee.ViewModels
                     "OK");
             });
 
-            OpenGuestCommand = new Command(async () =>
+            OpenGuestCommand = new Command(() =>
             {
                 Application.Current.MainPage =
                     new NavigationPage(

@@ -11,18 +11,14 @@
             HorizontalOptions="Center"
             Text="Авторизация" />
 
-        <Entry x:Name="EmailEntry" Placeholder="Email" />
+        <Entry Placeholder="Email" Text="{Binding Email}" />
 
         <Entry
-            x:Name="PasswordEntry"
             IsPassword="True"
-            Placeholder="Пароль" />
+            Placeholder="Пароль"
+            Text="{Binding Password}" />
 
-        <Button
-            BackgroundColor="Black"
-            Clicked="LoginClicked"
-            Text="Войти"
-            TextColor="White" />
+        <Button Command="{Binding LoginCommand}" Text="Войти" />
     </StackLayout>
 
 </ContentPage>
