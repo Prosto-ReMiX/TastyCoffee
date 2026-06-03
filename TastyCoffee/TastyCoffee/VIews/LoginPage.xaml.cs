@@ -9,10 +9,12 @@ namespace TastyCoffee.Views
     [XamlCompilation(XamlCompilationOptions.Compile)]
     public partial class LoginPage : ContentPage
     {
+        private readonly LoginViewModel _viewModel;
         public LoginPage()
         {
+            _viewModel = new LoginViewModel();
+            BindingContext = _viewModel;
             InitializeComponent();
-            BindingContext = new LoginViewModel();
         }
     }
 }

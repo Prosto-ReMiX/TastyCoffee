@@ -11,9 +11,7 @@ namespace TastyCoffee.Views
         public MainTabsPage()
         {
             _viewModel = new MainTabsViewModel();
-
             BindingContext = _viewModel;
-
             InitializeTabs();
         }
 

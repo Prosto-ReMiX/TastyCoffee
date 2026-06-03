@@ -1,12 +1,46 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="TastyCoffee.Views.GuestPage">
-    <ContentPage.Content>
-        <StackLayout>
-            <Label Text="Welcome to Xamarin.Forms!"
-                VerticalOptions="CenterAndExpand" 
-                HorizontalOptions="CenterAndExpand" />
+<ContentPage
+    x:Class="TastyCoffee.Views.GuestPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Аккаунт">
+
+    <ScrollView>
+
+        <StackLayout
+            Padding="30"
+            Spacing="20"
+            VerticalOptions="CenterAndExpand">
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="28"
+                HorizontalOptions="Center"
+                Text="Гостевой режим" />
+
+            <Label
+                FontSize="16"
+                HorizontalTextAlignment="Center"
+                Text="Для оформления заказов и доступа к личному кабинету необходимо выполнить вход." />
+
+            <Button
+                BackgroundColor="Black"
+                Command="{Binding LoginCommand}"
+                CornerRadius="15"
+                Text="Авторизация"
+                TextColor="White" />
+
+            <Button
+                BackgroundColor="White"
+                BorderColor="Black"
+                BorderWidth="2"
+                Command="{Binding RegisterCommand}"
+                CornerRadius="15"
+                Text="Регистрация"
+                TextColor="Black" />
+
         </StackLayout>
-    </ContentPage.Content>
+
+    </ScrollView>
+
 </ContentPage>
