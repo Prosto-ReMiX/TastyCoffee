@@ -11,24 +11,25 @@
                 HorizontalOptions="Center"
                 Text="Регистрация" />
 
-            <Entry x:Name="FirstNameEntry" Placeholder="Имя" />
+            <Entry Placeholder="Имя" Text="{Binding FirstName}" />
 
-            <Entry x:Name="LastNameEntry" Placeholder="Фамилия" />
+            <Entry Placeholder="Фамилия" Text="{Binding LastName}" />
 
-            <Entry x:Name="EmailEntry" Placeholder="Email" />
+            <Entry Placeholder="Email" Text="{Binding Email}" />
 
-            <Entry x:Name="PhoneEntry" Placeholder="Телефон" />
+            <Entry Placeholder="Телефон" Text="{Binding Phone}" />
 
             <Entry
-                x:Name="PasswordEntry"
                 IsPassword="True"
-                Placeholder="Пароль" />
+                Placeholder="Пароль"
+                Text="{Binding Password}" />
 
-            <Button
-                BackgroundColor="Black"
-                Clicked="RegisterClicked"
-                Text="Зарегистрироваться"
-                TextColor="White" />
+            <Entry
+                IsPassword="True"
+                Placeholder="Повторите пароль"
+                Text="{Binding ConfirmPassword}" />
+
+            <Button Command="{Binding RegisterCommand}" Text="Зарегистрироваться" />
 
         </StackLayout>
     </ScrollView>
