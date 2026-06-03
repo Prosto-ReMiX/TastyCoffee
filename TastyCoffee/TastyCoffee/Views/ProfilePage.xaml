@@ -3,41 +3,86 @@
     x:Class="TastyCoffee.Views.ProfilePage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Профиль">
+    Title="Аккаунт"
+    BackgroundColor="White">
 
-    <StackLayout Padding="20" Spacing="15">
+    <ScrollView>
 
-        <Label
-            FontAttributes="Bold"
-            FontSize="28"
-            HorizontalOptions="Center"
-            Text="Профиль" />
+        <StackLayout Padding="20" Spacing="15">
 
-        <Frame BorderColor="Black">
+            <Image
+                HeightRequest="120"
+                HorizontalOptions="Center"
+                Source="account_icon.png"
+                WidthRequest="120" />
 
-            <StackLayout>
+            <Label
+                FontAttributes="Bold"
+                FontSize="28"
+                HorizontalOptions="Center"
+                Text="Личный кабинет"
+                TextColor="Black" />
 
-                <Label Text="Имя:" />
-                <Label Text="Иван" />
+            <Frame
+                Padding="15"
+                BorderColor="Black"
+                CornerRadius="10">
 
-                <Label Text="Фамилия:" />
-                <Label Text="Иванов" />
+                <StackLayout Spacing="10">
 
-                <Label Text="Email:" />
-                <Label Text="ivan@mail.ru" />
+                    <Label FontAttributes="Bold" Text="Имя" />
 
-                <Label Text="Телефон:" />
-                <Label Text="+79999999999" />
+                    <Label Text="{Binding FirstName}" />
 
-            </StackLayout>
+                    <Label FontAttributes="Bold" Text="Фамилия" />
 
-        </Frame>
+                    <Label Text="{Binding LastName}" />
 
-        <Button
-            BackgroundColor="Black"
-            Text="Редактировать профиль"
-            TextColor="White" />
+                    <Label FontAttributes="Bold" Text="Email" />
 
-    </StackLayout>
+                    <Label Text="{Binding Email}" />
+
+                    <Label FontAttributes="Bold" Text="Телефон" />
+
+                    <Label Text="{Binding Phone}" />
+
+                    <Label FontAttributes="Bold" Text="Адрес" />
+
+                    <Label Text="{Binding Address}" />
+
+                    <Label FontAttributes="Bold" Text="Роль" />
+
+                    <Label Text="{Binding Role}" />
+
+                </StackLayout>
+
+            </Frame>
+
+            <Button
+                BackgroundColor="Black"
+                Command="{Binding EditProfileCommand}"
+                CornerRadius="10"
+                Text="Редактировать профиль"
+                TextColor="White" />
+
+            <Button
+                BackgroundColor="Black"
+                Command="{Binding OpenOrdersCommand}"
+                CornerRadius="10"
+                Text="История заказов"
+                TextColor="White" />
+
+            <Button
+                BackgroundColor="White"
+                BorderColor="Black"
+                BorderWidth="2"
+                Command="{Binding LogoutCommand}"
+                CornerRadius="10"
+                Text="Выйти"
+                TextColor="Black" />
+
+        </StackLayout>
+
+    </ScrollView>
 
 </ContentPage>
