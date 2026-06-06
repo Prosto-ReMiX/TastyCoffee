@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-using SQLite;
+﻿using SQLite;
 
 namespace TastyCoffee.Models
 {
@@ -53,12 +49,7 @@ namespace TastyCoffee.Models
         /// Телефон
         /// </summary>
         [MaxLength(20)]
-        [Unique]
         public string Phone { get; set; }
-
-        [NotNull]
-        [MaxLength(100)]
-        public string Password { get; set; }
 
         /// <summary>
         /// Электронная почта
@@ -72,6 +63,10 @@ namespace TastyCoffee.Models
         /// </summary>
         [MaxLength(200)]
         public string Address { get; set; }
+
+        [NotNull]
+        [MaxLength(100)]
+        public string Password { get; set; }
 
         /// <summary>
         /// Полное имя пользователя

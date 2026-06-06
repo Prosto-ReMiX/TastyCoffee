@@ -3,14 +3,23 @@
     x:Class="TastyCoffee.Views.ProductsPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ContentView="clr-namespace:TastyCoffee.Views.Controls"
     Title="Товары">
 
     <StackLayout Padding="15">
         <SearchBar Placeholder="Поиск товара" />
-        <CollectionView>
-            <CollectionView.EmptyView>
-                <Label HorizontalOptions="Center" Text="Список товаров пуст" />
-            </CollectionView.EmptyView>
+        <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
+
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <ContentView:ProductCardView />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
         </CollectionView>
     </StackLayout>
 </ContentPage>

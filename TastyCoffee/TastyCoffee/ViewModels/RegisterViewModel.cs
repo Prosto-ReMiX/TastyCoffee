@@ -151,7 +151,7 @@ namespace TastyCoffee.ViewModels
                 LastName = LastName,
                 Email = Email,
                 Phone = Phone,
-                Password = Password,
+                Password = PasswordService.HashPassword(Password),
                 Role = UserRole.User
             };
 

@@ -16,11 +16,11 @@ namespace TastyCoffee.Views
         /// </summary>
         public static User CurrentUser { get; set; }
 
-        public App()
+        public App(string databasePath)
         {
             InitializeComponent();
 
-            Database = new DatabaseService();
+            Database = new DatabaseService(databasePath);
 
             MainPage = new NavigationPage(new MainPage());
         }
