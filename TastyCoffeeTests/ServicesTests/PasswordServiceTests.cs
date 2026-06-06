@@ -15,18 +15,15 @@ namespace TastyCoffeeTests.ServicesTests
            string enteredPassword,
            bool expected)
         {
-            // Arrange
             string hash =
                 PasswordService.HashPassword(
                     originalPassword);
 
-            // Act
             bool result =
                 PasswordService.VerifyPassword(
                     enteredPassword,
                     hash);
 
-            // Assert
             Assert.AreEqual(expected, result);
         }
     }

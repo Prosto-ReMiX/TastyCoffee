@@ -38,7 +38,7 @@ namespace TastyCoffee.ViewModels
                     new ProductCardViewModel(
                         product,
                         variant,
-                        image.ImagePath)); // или другое свойство изображения
+                        image.ImagePath));
             }
         }
     }

@@ -18,11 +18,9 @@ namespace TastyCoffeeTests.ServicesTests
             string email,
             bool expected)
         {
-            // Act
             bool result =
                 ValidationService.IsValidEmail(email);
 
-            // Assert
             Assert.AreEqual(expected, result);
         }
     }
