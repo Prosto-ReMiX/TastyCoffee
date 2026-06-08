@@ -217,6 +217,13 @@ namespace TastyCoffee.Services
 
             return favorite != null;
         }
+
+        public async Task<List<Favorite>> GetFavoritesAsync(int userId)
+        {
+            return await _database.Table<Favorite>()
+                .Where(f => f.UserId == userId)
+                .ToListAsync();
+        }
         #endregion
 
         #region CartItems

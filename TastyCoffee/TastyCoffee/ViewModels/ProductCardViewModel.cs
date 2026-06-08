@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using TastyCoffee.Models;
@@ -10,6 +12,7 @@ namespace TastyCoffee.ViewModels
     public class ProductCardViewModel : BaseViewModel
     {
         private readonly ProductVariant _variant;
+        private readonly Action<ProductCardViewModel> _removedFromFavorites;
 
         private bool _isFavorite;
 
@@ -21,9 +24,15 @@ namespace TastyCoffee.ViewModels
 
         public string Description { get; }
 
-        public string VariantDescription { get; }
+        public string PreparationText { get; }
+
+        public string ProcessingText { get; }
+
+        public bool IsCoffeeDetailsVisible { get; }
 
         public decimal Price { get; }
+
+        public string PriceText => $"{Price:0.##} ₽";
 
         public bool IsFavorite
         {
@@ -32,8 +41,11 @@ namespace TastyCoffee.ViewModels
             {
                 _isFavorite = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(FavoriteIconOpacity));
             }
         }
+
+        public double FavoriteIconOpacity => IsFavorite ? 1 : 0.35;
 
         public ICommand AddToCartCommand { get; }
 
@@ -44,20 +56,42 @@ namespace TastyCoffee.ViewModels
         public ProductCardViewModel(
             Product product,
             ProductVariant variant,
-            string imagePath)
+            string imagePath,
+            bool? isFavorite = null,
+            Action<ProductCardViewModel> removedFromFavorites = null)
         {
             _variant = variant;
+            _removedFromFavorites = removedFromFavorites;
 
             Name = product.Name;
             ImagePath = imagePath;
             Price = variant.Price;
+            IsCoffeeDetailsVisible = product.CategoryId == 1;
 
-            ProductInfo info = JsonConvert.DeserializeObject<ProductInfo>(product.Characteristics);
+            JObject info = ParseCharacteristics(product.Characteristics);
 
-            Description = info?.Description;
+            Description =
+                GetFirstSentence(
+                    GetStringValue(info, "description", "Description"));
 
-            VariantDescription =
-                $"{variant.Format} • {variant.PackageValue}";
+            string roasting =
+                GetStringValue(
+                    info,
+                    "Roasting",
+                    "roasting",
+                    "roast",
+                    "Roast");
+
+            string processing =
+                GetStringValue(
+                    info,
+                    "Processing",
+                    "processing");
+
+            PreparationText = MapPreparationText(roasting);
+            ProcessingText = processing;
+
+            IsFavorite = isFavorite ?? false;
 
             AddToCartCommand =
                 new Command(async () => await AddToCart());
@@ -69,16 +103,38 @@ namespace TastyCoffee.ViewModels
             //    new Command(async () => await OpenProduct());
         }
 
+        public async Task LoadFavoriteStatusAsync()
+        {
+            if (App.CurrentUser == null)
+            {
+                IsFavorite = false;
+                return;
+            }
+
+            IsFavorite =
+                await App.Database.IsFavoriteAsync(
+                    App.CurrentUser.Id,
+                    ProductId);
+        }
+
         private async Task AddToCart()
         {
+            if (App.CurrentUser == null)
+                return;
+
             await App.Database.AddToCartAsync(
                 App.CurrentUser.Id,
                 _variant.Id,
                 1);
+
+            MessagingCenter.Send(this, "CartUpdated");
         }
 
         private async Task ToggleFavorite()
         {
+            if (App.CurrentUser == null)
+                return;
+
             IsFavorite = !IsFavorite;
 
             if (IsFavorite)
@@ -92,7 +148,82 @@ namespace TastyCoffee.ViewModels
                 await App.Database.RemoveFavoriteAsync(
                     App.CurrentUser.Id,
                     ProductId);
+
+                _removedFromFavorites?.Invoke(this);
             }
+        }
+
+        private static JObject ParseCharacteristics(string characteristics)
+        {
+            if (string.IsNullOrWhiteSpace(characteristics))
+                return new JObject();
+
+            try
+            {
+                return JObject.Parse(characteristics);
+            }
+            catch
+            {
+                return new JObject();
+            }
+        }
+
+        private static string GetStringValue(
+            JObject source,
+            params string[] keys)
+        {
+            foreach (string key in keys)
+            {
+                JToken token =
+                    source.Properties()
+                        .FirstOrDefault(property =>
+                            string.Equals(
+                                property.Name,
+                                key,
+                                StringComparison.OrdinalIgnoreCase))
+                        ?.Value;
+
+                string value = token?.ToString();
+
+                if (!string.IsNullOrWhiteSpace(value))
+                    return value;
+            }
+
+            return string.Empty;
+        }
+
+        private static string GetFirstSentence(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return string.Empty;
+
+            int sentenceEnd =
+                text.IndexOfAny(new[] { '.', '!', '?' });
+
+            if (sentenceEnd < 0)
+                return text;
+
+            return text.Substring(0, sentenceEnd + 1);
+        }
+
+        private static string MapPreparationText(string roasting)
+        {
+            if (string.IsNullOrWhiteSpace(roasting))
+                return string.Empty;
+
+            string normalized = roasting.Trim().ToLowerInvariant();
+
+            if (normalized.Contains("свет"))
+                return "Для фильтра";
+
+            if (normalized.Contains("сред"))
+                return "Для эспрессо";
+
+            if (normalized.Contains("тем") ||
+                normalized.Contains("тём"))
+                return "Под молоко";
+
+            return string.Empty;
         }
 
         //private async Task OpenProduct()

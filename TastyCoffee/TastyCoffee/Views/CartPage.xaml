@@ -1,23 +1,126 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TastyCoffee.Views.CartPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Корзина">
-    <StackLayout Padding="20">
+
+    <Grid Padding="20" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
         <Label
+            Grid.Row="0"
             FontAttributes="Bold"
             FontSize="28"
             HorizontalOptions="Center"
             Text="Корзина" />
-        <CollectionView />
+
+        <CollectionView
+            Grid.Row="1"
+            ItemsSource="{Binding Items}"
+            SelectionMode="None">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame
+                        Margin="0,6"
+                        Padding="10"
+                        BackgroundColor="White"
+                        CornerRadius="10"
+                        HasShadow="True">
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Image
+                                Grid.Column="0"
+                                Aspect="AspectFill"
+                                HeightRequest="86"
+                                Source="{Binding ImagePath}"
+                                WidthRequest="86" />
+
+                            <StackLayout
+                                Grid.Column="1"
+                                Spacing="4"
+                                VerticalOptions="Center">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    LineBreakMode="TailTruncation"
+                                    Text="{Binding Name}" />
+                                <Label
+                                    FontSize="13"
+                                    LineBreakMode="TailTruncation"
+                                    Text="{Binding VariantDescription}"
+                                    TextColor="Gray" />
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{Binding TotalPrice, StringFormat='{0} ₽'}" />
+                            </StackLayout>
+
+                            <StackLayout
+                                Grid.Column="2"
+                                HorizontalOptions="End"
+                                Spacing="6"
+                                VerticalOptions="Center">
+                                <Button
+                                    Command="{Binding IncreaseQuantityCommand}"
+                                    CornerRadius="16"
+                                    FontAttributes="Bold"
+                                    HeightRequest="32"
+                                    Padding="0"
+                                    Text="+"
+                                    WidthRequest="32" />
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    HorizontalTextAlignment="Center"
+                                    Text="{Binding Quantity}" />
+                                <Button
+                                    Command="{Binding DecreaseQuantityCommand}"
+                                    CornerRadius="16"
+                                    FontAttributes="Bold"
+                                    HeightRequest="32"
+                                    Padding="0"
+                                    Text="-"
+                                    WidthRequest="32" />
+                            </StackLayout>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <Label
+                    HorizontalOptions="Center"
+                    Text="Корзина пуста"
+                    VerticalOptions="Center" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+
         <Label
+            Grid.Row="2"
+            FontAttributes="Bold"
             FontSize="20"
             HorizontalOptions="End"
-            Text="Итого: 0 ₽" />
+            Text="{Binding TotalPriceText}" />
+
         <Button
+            Grid.Row="3"
             BackgroundColor="Black"
+            CornerRadius="10"
+            HeightRequest="50"
             Text="Оформить заказ"
             TextColor="White" />
-    </StackLayout>
+    </Grid>
 </ContentPage>

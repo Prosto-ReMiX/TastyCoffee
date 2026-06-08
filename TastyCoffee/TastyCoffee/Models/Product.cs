@@ -1,14 +1,23 @@
-п»їusing SQLite;
+using SQLite;
 
-[Table("Products")]
-public class Product
+namespace TastyCoffee.Models
 {
-    [PrimaryKey, AutoIncrement]
-    public int Id { get; set; }
+    [Table("Products")]
+    public class Product
+    {
+        [PrimaryKey, AutoIncrement]
+        public int Id { get; set; }
 
-    public string Name { get; set; }
+        /// <summary>
+        /// Свойство отражающее название продукта
+        /// </summary>
+        [NotNull]
+        public string Name { get; set; }
 
-    public string Characteristics { get; set; }
+        [NotNull]
+        public string Characteristics { get; set; }
 
-    public int CategoryId { get; set; }
+        [NotNull]
+        public int CategoryId { get; set; }
+    }
 }

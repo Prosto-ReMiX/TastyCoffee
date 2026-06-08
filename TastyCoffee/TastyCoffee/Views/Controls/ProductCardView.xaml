@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 
 <ContentView
     x:Class="TastyCoffee.Views.Controls.ProductCardView"
@@ -15,95 +15,101 @@
         <Grid RowSpacing="0">
 
             <Grid.RowDefinitions>
-                <RowDefinition Height="180" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="150" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!--  Изображение  -->
+            <Label
+                Grid.Row="0"
+                Margin="12,12,44,0"
+                FontSize="12"
+                IsVisible="{Binding IsCoffeeDetailsVisible}"
+                Text="{Binding PreparationText}"
+                TextColor="Gray" />
 
-            <Grid Grid.Row="0">
-
-                <Image Aspect="AspectFill" Source="{Binding ImagePath}" />
-
-                <ImageButton
-                    Margin="10"
-                    Padding="0"
-                    BackgroundColor="Transparent"
-                    Command="{Binding ToggleFavoriteCommand}"
-                    HeightRequest="24"
-                    HorizontalOptions="End"
-                    Source="heart.png"
-                    VerticalOptions="Start"
-                    WidthRequest="24" />
-
-            </Grid>
-
-            <!--  Название  -->
+            <ImageButton
+                Grid.Row="0"
+                Margin="10"
+                Padding="0"
+                BackgroundColor="Transparent"
+                Command="{Binding ToggleFavoriteCommand}"
+                HeightRequest="24"
+                HorizontalOptions="End"
+                Opacity="{Binding FavoriteIconOpacity}"
+                Source="heart.png"
+                VerticalOptions="Start"
+                WidthRequest="24" />
 
             <Label
                 Grid.Row="1"
-                Margin="12,10,12,0"
+                Margin="12,4,12,0"
                 FontAttributes="Bold"
                 FontSize="16"
                 LineBreakMode="TailTruncation"
-                Text="{Binding Name}" />
-
-            <!--  Описание  -->
+                Text="{Binding Name}"
+                TextColor="Black" />
 
             <Label
                 Grid.Row="2"
-                Margin="12,4,12,0"
+                Margin="12,4,12,8"
+                FontSize="12"
+                IsVisible="{Binding IsCoffeeDetailsVisible}"
+                LineBreakMode="TailTruncation"
+                Text="{Binding ProcessingText}"
+                TextColor="Gray" />
+
+            <Image
+                Grid.Row="3"
+                Aspect="AspectFill"
+                Source="{Binding ImagePath}" />
+
+            <Label
+                Grid.Row="4"
+                Margin="12,10,12,0"
                 FontSize="12"
                 LineBreakMode="TailTruncation"
                 MaxLines="2"
                 Text="{Binding Description}"
                 TextColor="Gray" />
 
-            <!--  Формат  -->
+            <Frame
+                Grid.Row="5"
+                Margin="12"
+                Padding="10,8"
+                BackgroundColor="White"
+                BorderColor="Black"
+                CornerRadius="8"
+                HasShadow="False">
 
-            <Label
-                Grid.Row="3"
-                Margin="12,4,12,0"
-                FontSize="13"
-                Text="{Binding VariantDescription}"
-                TextColor="Gray" />
+                <Frame.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddToCartCommand}" />
+                </Frame.GestureRecognizers>
 
-            <!--  Цена и кнопка  -->
-
-            <Grid Grid.Row="4" Margin="12">
-
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <Label
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="18"
-                    Text="{Binding Price, StringFormat='{0} ₽'}"
-                    VerticalOptions="Center" />
-
-                <Button
-                    Grid.Column="1"
-                    Command="{Binding AddToCartCommand}"
-                    CornerRadius="8"
-                    FontSize="13"
-                    Text="В корзину" />
-
-            </Grid>
-
-            <!--  Нажатие на карточку  -->
+                <StackLayout
+                    HorizontalOptions="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        Text="{Binding PriceText}"
+                        TextColor="Black"
+                        VerticalOptions="Center" />
+                    <Image
+                        HeightRequest="18"
+                        Source="cart_v2.png"
+                        VerticalOptions="Center"
+                        WidthRequest="18" />
+                </StackLayout>
+            </Frame>
 
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding OpenProductCommand}" />
             </Grid.GestureRecognizers>
-
         </Grid>
-
     </Frame>
-
 </ContentView>

@@ -7,10 +7,21 @@ namespace TastyCoffee.Views
     [XamlCompilation(XamlCompilationOptions.Compile)]
     public partial class ProductsPage : ContentPage
     {
+        private readonly ProductsViewModel _viewModel;
+
         public ProductsPage()
         {
             InitializeComponent();
-            BindingContext = new ProductsViewModel();
+
+            _viewModel = new ProductsViewModel();
+            BindingContext = _viewModel;
+        }
+
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+
+            await _viewModel.LoadProductsAsync();
         }
     }
 }

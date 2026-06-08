@@ -1,4 +1,4 @@
-﻿using SQLite;
+using SQLite;
 
 namespace TastyCoffee.Models
 {
@@ -12,6 +12,7 @@ namespace TastyCoffee.Models
         [NotNull]
         public int UserId { get; set; }
 
+        [Column("VariantId")]
         [Indexed]
         [NotNull]
         public int ProductVariantId { get; set; }

@@ -1,4 +1,4 @@
-﻿using SQLite;
+using SQLite;
 
 namespace TastyCoffee.Models
 {
@@ -8,32 +8,40 @@ namespace TastyCoffee.Models
         Drip,
         Capsules
     }
+
     public enum PackageUnit
     {
         Gram,
         Piece
     }
+
     [Table("ProductVariants")]
     public class ProductVariant
     {
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
+        [NotNull]
         public int ProductId { get; set; }
 
         public ProductFormat? Format { get; set; }
 
+        [NotNull]
         public decimal Price { get; set; }
 
+        [NotNull]
         public int QuantityInStock { get; set; }
 
-        // значение упаковки
+        [NotNull]
         public int PackageValue { get; set; }
 
-        // единица измерения
+        [NotNull]
         public PackageUnit PackageUnit { get; set; }
 
         [Ignore]
-        public string PackageDescription => PackageUnit == PackageUnit.Gram ? $"{PackageValue} г" : $"{PackageValue} шт.";
+        public string PackageDescription =>
+            PackageUnit == PackageUnit.Gram
+                ? $"{PackageValue} г"
+                : $"{PackageValue} шт.";
     }
 }

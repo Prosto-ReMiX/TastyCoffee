@@ -13,7 +13,6 @@ namespace TastyCoffee.ViewModels
 
         public ProductsViewModel()
         {
-            _ = LoadProductsAsync();
         }
 
         public async Task LoadProductsAsync()
@@ -34,11 +33,15 @@ namespace TastyCoffee.ViewModels
 
                 var image = await App.Database.GetProductImageAsync(product.Id);
 
-                Products.Add(
+                var productCard =
                     new ProductCardViewModel(
                         product,
                         variant,
-                        image.ImagePath));
+                        image?.ImagePath ?? "coffee_beans.png");
+
+                await productCard.LoadFavoriteStatusAsync();
+
+                Products.Add(productCard);
             }
         }
     }
