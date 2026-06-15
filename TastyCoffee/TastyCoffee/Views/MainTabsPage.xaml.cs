@@ -16,10 +16,10 @@ namespace TastyCoffee.Views
             _viewModel = new MainTabsViewModel();
             BindingContext = _viewModel;
 
-            BarBackgroundColor = Color.White;
-            BarTextColor = Color.Black;
-            On<Android>()
-                .SetToolbarPlacement(ToolbarPlacement.Bottom);
+            //BarBackgroundColor = Color.White;
+            //BarTextColor = Color.Black;
+            //On<Android>()
+            //    .SetToolbarPlacement(ToolbarPlacement.Top);
 
             InitializeTabs();
         }

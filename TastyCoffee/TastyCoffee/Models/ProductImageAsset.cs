@@ -2,24 +2,30 @@ using SQLite;
 
 namespace TastyCoffee.Models
 {
-    public enum ProductImageType
+    public enum ImageType
     {
-        Beans
+        Product,
+        Package,
+        Additional
     }
 
-    [Table("ProductImages")]
-    public class ProductImage
+    [Table("Images")]
+    public class ProductImageAsset
     {
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
+        [Indexed]
         [NotNull]
         public int ProductId { get; set; }
+
+        [Indexed]
+        public int? PackageFormatId { get; set; }
 
         [NotNull]
         public string ImagePath { get; set; }
 
         [NotNull]
-        public ProductImageType ImageType { get; set; }
+        public ImageType ImageType { get; set; }
     }
 }

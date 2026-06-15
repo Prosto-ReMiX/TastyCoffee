@@ -140,22 +140,40 @@ namespace TastyCoffee.Services
 
         public async Task<List<ProductVariant>> GetProductVariantsAsync(int productId)
         {
-            return await _database.Table<ProductVariant>()
+            List<ProductVariant> variants =
+                await _database.Table<ProductVariant>()
                 .Where(v => v.ProductId == productId)
                 .ToListAsync();
+
+            await EnrichVariantsAsync(variants);
+
+            return variants;
         }
 
         public async Task<ProductVariant> GetProductVariantAsync(int variantId)
         {
-            return await _database.Table<ProductVariant>()
+            ProductVariant variant =
+                await _database.Table<ProductVariant>()
                 .FirstOrDefaultAsync(
                     v => v.Id == variantId);
+
+            if (variant != null)
+            {
+                await EnrichVariantAsync(variant);
+            }
+
+            return variant;
         }
 
         public async Task<List<ProductVariant>> GetAllVariantsAsync()
         {
-            return await _database.Table<ProductVariant>()
+            List<ProductVariant> variants =
+                await _database.Table<ProductVariant>()
                 .ToListAsync();
+
+            await EnrichVariantsAsync(variants);
+
+            return variants;
         }
 
         public async Task AddProductVariantAsync(ProductVariant variant)
@@ -164,12 +182,65 @@ namespace TastyCoffee.Services
         }
         #endregion
 
-        #region ProductImage
+        #region Images
 
-        public async Task<ProductImage> GetProductImageAsync(int productId)
+        public async Task<ProductImageAsset> GetProductImageAsync(
+            int productId,
+            ProductVariant variant = null)
         {
-            return await _database.Table<ProductImage>()
-                .FirstOrDefaultAsync(i => i.ProductId == productId);
+            if (variant != null)
+            {
+                ProductImageAsset variantImage =
+                    await _database.Table<ProductImageAsset>()
+                        .FirstOrDefaultAsync(i =>
+                            i.ProductId == productId &&
+                            i.PackageFormatId == variant.PackageFormatId);
+
+                if (variantImage != null)
+                {
+                    return variantImage;
+                }
+            }
+
+            ProductImageAsset productImage =
+                await _database.Table<ProductImageAsset>()
+                .FirstOrDefaultAsync(i =>
+                    i.ProductId == productId &&
+                    i.PackageFormatId == null);
+
+            return productImage;
+        }
+        #endregion
+
+        #region PackageFormats
+
+        private async Task EnrichVariantsAsync(
+            List<ProductVariant> variants)
+        {
+            foreach (ProductVariant variant in variants)
+            {
+                await EnrichVariantAsync(variant);
+            }
+        }
+
+        private async Task EnrichVariantAsync(
+            ProductVariant variant)
+        {
+            PackageFormatOption format =
+                await _database.Table<PackageFormatOption>()
+                    .FirstOrDefaultAsync(f =>
+                        f.Id == variant.PackageFormatId);
+
+            if (format == null)
+                return;
+
+            PackageUnitOption unit =
+                await _database.Table<PackageUnitOption>()
+                    .FirstOrDefaultAsync(u =>
+                        u.Id == format.PackageUnitId);
+
+            variant.PackageFormat = format.DisplayName;
+            variant.PackageUnit = unit?.DisplayName ?? string.Empty;
         }
         #endregion
 

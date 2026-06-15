@@ -50,10 +50,6 @@
 
                     <Label Text="{Binding Address}" />
 
-                    <Label FontAttributes="Bold" Text="Роль" />
-
-                    <Label Text="{Binding Role}" />
-
                 </StackLayout>
 
             </Frame>

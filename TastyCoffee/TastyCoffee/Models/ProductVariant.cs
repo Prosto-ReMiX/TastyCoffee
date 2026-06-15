@@ -2,19 +2,6 @@ using SQLite;
 
 namespace TastyCoffee.Models
 {
-    public enum ProductFormat
-    {
-        Beans,
-        Drip,
-        Capsules
-    }
-
-    public enum PackageUnit
-    {
-        Gram,
-        Piece
-    }
-
     [Table("ProductVariants")]
     public class ProductVariant
     {
@@ -24,7 +11,9 @@ namespace TastyCoffee.Models
         [NotNull]
         public int ProductId { get; set; }
 
-        public ProductFormat? Format { get; set; }
+        [Indexed]
+        [NotNull]
+        public int PackageFormatId { get; set; }
 
         [NotNull]
         public decimal Price { get; set; }
@@ -35,13 +24,14 @@ namespace TastyCoffee.Models
         [NotNull]
         public int PackageValue { get; set; }
 
-        [NotNull]
-        public PackageUnit PackageUnit { get; set; }
+        [Ignore]
+        public string PackageFormat { get; set; }
+
+        [Ignore]
+        public string PackageUnit { get; set; }
 
         [Ignore]
         public string PackageDescription =>
-            PackageUnit == PackageUnit.Gram
-                ? $"{PackageValue} г"
-                : $"{PackageValue} шт.";
+            $"{PackageValue} {PackageUnit}";
     }
 }

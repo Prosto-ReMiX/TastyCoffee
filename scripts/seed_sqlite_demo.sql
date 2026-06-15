@@ -48,19 +48,20 @@ VALUES
     (1, 17, 1, 450.0),
     (1, 23, 1, 4990.0);
 
-DELETE FROM ProductImages
-WHERE ProductId IN (6, 7, 8, 9, 10, 11, 12);
+DELETE FROM Images
+WHERE ProductId IN (6, 7, 8, 9, 10, 11, 12)
+  AND PackageFormatId IS NULL;
 
-INSERT INTO ProductImages
-    (ProductId, ImagePath, ImageType)
+INSERT OR IGNORE INTO Images
+    (ProductId, PackageFormatId, ImagePath, ImageType)
 VALUES
-    (6, 'coffee_beans.png', 0),
-    (7, 'coffee_beans.png', 0),
-    (8, 'coffee_beans.png', 0),
-    (9, 'coffee_beans.png', 0),
-    (10, 'coffee_beans.png', 0),
-    (11, 'coffee_beans.png', 0),
-    (12, 'coffee_beans.png', 0);
+    (6, NULL, 'coffee_beans.png', 0),
+    (7, NULL, 'coffee_beans.png', 0),
+    (8, NULL, 'coffee_beans.png', 0),
+    (9, NULL, 'coffee_beans.png', 0),
+    (10, NULL, 'coffee_beans.png', 0),
+    (11, NULL, 'coffee_beans.png', 0),
+    (12, NULL, 'coffee_beans.png', 0);
 
 COMMIT;
 

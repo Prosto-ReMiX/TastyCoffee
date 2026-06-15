@@ -14,18 +14,11 @@
 
             <!--  Логотип  -->
             <Image
-                HeightRequest="160"
+                HeightRequest="120"
                 HorizontalOptions="Center"
-                Source="tasty_coffee_logo.png"
-                WidthRequest="160" />
+                Source="coffee_beans.png"
+                WidthRequest="120" />
 
-            <!--  Название  -->
-            <Label
-                FontAttributes="Bold"
-                FontSize="32"
-                HorizontalOptions="Center"
-                Text="TastyCoffee"
-                TextColor="Black" />
 
             <!--  Авторизация  -->
             <Button

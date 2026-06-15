@@ -47,7 +47,7 @@ namespace TastyCoffee.ViewModels
             CartItem cartItem,
             Product product,
             ProductVariant variant,
-            ProductImage image)
+            ProductImageAsset image)
         {
             _cartItem = cartItem;
 
@@ -57,7 +57,7 @@ namespace TastyCoffee.ViewModels
             Quantity = cartItem.Quantity;
 
             VariantDescription =
-                $"{variant.Format} - {variant.PackageDescription}";
+                $"{variant.PackageFormat} - {variant.PackageDescription}";
 
             DecreaseQuantityCommand =
                 new Command(async () => await DecreaseQuantityAsync());

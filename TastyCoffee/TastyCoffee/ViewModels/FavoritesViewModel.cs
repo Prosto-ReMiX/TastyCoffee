@@ -37,8 +37,10 @@ namespace TastyCoffee.ViewModels
                 if (variant == null)
                     continue;
 
-                ProductImage image =
-                    await App.Database.GetProductImageAsync(product.Id);
+                ProductImageAsset image =
+                    await App.Database.GetProductImageAsync(
+                        product.Id,
+                        variant);
 
                 Products.Add(
                     new ProductCardViewModel(
