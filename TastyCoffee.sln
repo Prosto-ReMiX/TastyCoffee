@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TastyCoffee", "TastyCoffee\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TastyCoffeeTests", "TastyCoffeeTests\TastyCoffeeTests.csproj", "{865C734D-2628-489E-A51B-03FC0A770776}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TastyCoffeeApi", "TastyCoffeeApi\TastyCoffeeApi.csproj", "{E3F835EB-4541-4348-B890-2BA4C187C154}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -31,6 +33,10 @@ Global
 		{865C734D-2628-489E-A51B-03FC0A770776}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{865C734D-2628-489E-A51B-03FC0A770776}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{865C734D-2628-489E-A51B-03FC0A770776}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E3F835EB-4541-4348-B890-2BA4C187C154}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E3F835EB-4541-4348-B890-2BA4C187C154}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E3F835EB-4541-4348-B890-2BA4C187C154}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E3F835EB-4541-4348-B890-2BA4C187C154}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

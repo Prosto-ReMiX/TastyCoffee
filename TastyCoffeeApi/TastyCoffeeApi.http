@@ -1,0 +1,6 @@
+@TastyCoffeeApi_HostAddress = http://localhost:5194
+
+GET {{TastyCoffeeApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

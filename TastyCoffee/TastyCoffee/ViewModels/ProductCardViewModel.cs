@@ -112,7 +112,7 @@ namespace TastyCoffee.ViewModels
             }
 
             IsFavorite =
-                await App.Database.IsFavoriteAsync(
+                await IsFavoriteAsync(
                     App.CurrentUser.Id,
                     ProductId);
         }
@@ -122,10 +122,20 @@ namespace TastyCoffee.ViewModels
             if (App.CurrentUser == null)
                 return;
 
-            await App.Database.AddToCartAsync(
-                App.CurrentUser.Id,
-                _variant.Id,
-                1);
+            try
+            {
+                await App.Api.AddToCartAsync(
+                    App.CurrentUser.Id,
+                    _variant.Id,
+                    1);
+            }
+            catch
+            {
+                await App.Database.AddToCartAsync(
+                    App.CurrentUser.Id,
+                    _variant.Id,
+                    1);
+            }
 
             MessagingCenter.Send(this, "CartUpdated");
         }
@@ -139,17 +149,59 @@ namespace TastyCoffee.ViewModels
 
             if (IsFavorite)
             {
-                await App.Database.AddFavoriteAsync(
+                await AddFavoriteAsync(
                     App.CurrentUser.Id,
                     ProductId);
             }
             else
             {
-                await App.Database.RemoveFavoriteAsync(
+                await RemoveFavoriteAsync(
                     App.CurrentUser.Id,
                     ProductId);
 
                 _removedFromFavorites?.Invoke(this);
+            }
+        }
+
+        private static async Task<bool> IsFavoriteAsync(
+            int userId,
+            int productId)
+        {
+            try
+            {
+                return await App.Api.IsFavoriteAsync(userId, productId);
+            }
+            catch
+            {
+                return await App.Database.IsFavoriteAsync(userId, productId);
+            }
+        }
+
+        private static async Task AddFavoriteAsync(
+            int userId,
+            int productId)
+        {
+            try
+            {
+                await App.Api.AddFavoriteAsync(userId, productId);
+            }
+            catch
+            {
+                await App.Database.AddFavoriteAsync(userId, productId);
+            }
+        }
+
+        private static async Task RemoveFavoriteAsync(
+            int userId,
+            int productId)
+        {
+            try
+            {
+                await App.Api.RemoveFavoriteAsync(userId, productId);
+            }
+            catch
+            {
+                await App.Database.RemoveFavoriteAsync(userId, productId);
             }
         }
 

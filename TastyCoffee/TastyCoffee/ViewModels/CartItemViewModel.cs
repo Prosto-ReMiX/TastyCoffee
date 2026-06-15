@@ -70,7 +70,7 @@ namespace TastyCoffee.ViewModels
         {
             if (Quantity <= 1)
             {
-                await App.Database.RemoveFromCartAsync(Id);
+                await RemoveFromCartAsync(Id);
                 Removed?.Invoke(this);
                 return;
             }
@@ -87,11 +87,39 @@ namespace TastyCoffee.ViewModels
 
         private async Task SaveQuantityAsync()
         {
-            await App.Database.UpdateCartItemQuantityAsync(
-                Id,
-                Quantity);
+            await UpdateCartItemQuantityAsync(Id, Quantity);
 
             QuantityChanged?.Invoke();
+        }
+
+        private static async Task RemoveFromCartAsync(int cartItemId)
+        {
+            try
+            {
+                await App.Api.RemoveFromCartAsync(cartItemId);
+            }
+            catch
+            {
+                await App.Database.RemoveFromCartAsync(cartItemId);
+            }
+        }
+
+        private static async Task UpdateCartItemQuantityAsync(
+            int cartItemId,
+            int quantity)
+        {
+            try
+            {
+                await App.Api.UpdateCartItemQuantityAsync(
+                    cartItemId,
+                    quantity);
+            }
+            catch
+            {
+                await App.Database.UpdateCartItemQuantityAsync(
+                    cartItemId,
+                    quantity);
+            }
         }
     }
 }

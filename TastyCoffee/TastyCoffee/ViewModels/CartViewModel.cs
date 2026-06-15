@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using TastyCoffee.Models;
+using TastyCoffee.Services;
 using TastyCoffee.Views;
 
 namespace TastyCoffee.ViewModels
@@ -24,7 +25,7 @@ namespace TastyCoffee.ViewModels
             }
         }
 
-        public string TotalPriceText => $"Итого: {TotalPrice} ₽";
+        public string TotalPriceText => $"РС‚РѕРіРѕ: {TotalPrice} в‚Ѕ";
 
         public async Task LoadCartAsync()
         {
@@ -36,6 +37,46 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
+            if (await TryLoadCartFromApiAsync())
+                return;
+
+            await LoadCartFromDatabaseAsync();
+        }
+
+        private async Task<bool> TryLoadCartFromApiAsync()
+        {
+            try
+            {
+                ApiCart cart =
+                    await App.Api.GetCartAsync(App.CurrentUser.Id);
+
+                foreach (ApiCartItem cartItem in cart.Items)
+                {
+                    var itemViewModel =
+                        new CartItemViewModel(
+                            cartItem.CartItem,
+                            cartItem.Product,
+                            cartItem.Variant,
+                            cartItem.Image);
+
+                    itemViewModel.Removed += RemoveItem;
+                    itemViewModel.QuantityChanged += RecalculateTotal;
+
+                    Items.Add(itemViewModel);
+                }
+
+                TotalPrice = cart.TotalPrice;
+                return true;
+            }
+            catch
+            {
+                Items.Clear();
+                return false;
+            }
+        }
+
+        private async Task LoadCartFromDatabaseAsync()
+        {
             var cartItems =
                 await App.Database.GetCartItemsAsync(App.CurrentUser.Id);
 

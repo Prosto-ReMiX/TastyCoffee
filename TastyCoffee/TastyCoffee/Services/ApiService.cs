@@ -1,0 +1,463 @@
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
+using TastyCoffee.Models;
+
+namespace TastyCoffee.Services
+{
+    public class ApiService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly List<Uri> _baseAddresses;
+
+        public ApiService(params string[] baseUrls)
+        {
+            _baseAddresses = baseUrls
+                .Select(baseUrl => new Uri(baseUrl))
+                .ToList();
+
+            _httpClient = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(5)
+            };
+        }
+
+        public async Task<bool> IsAvailableAsync()
+        {
+            foreach (Uri baseAddress in _baseAddresses)
+            {
+                try
+                {
+                    using (HttpResponseMessage response =
+                        await _httpClient.GetAsync(CreateUri(baseAddress, "api/health")))
+                    {
+                        if (response.IsSuccessStatusCode)
+                            return true;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return false;
+        }
+
+        public async Task<List<Category>> GetCategoriesAsync()
+        {
+            List<CategoryDto> categories =
+                await GetAsync<List<CategoryDto>>("api/categories");
+
+            return categories
+                .Select(category => new Category
+                {
+                    Id = category.Id,
+                    Name = category.Name
+                })
+                .ToList();
+        }
+
+        public async Task<List<ApiProduct>> GetProductsAsync(int? categoryId = null)
+        {
+            string url = categoryId.HasValue
+                ? $"api/products?categoryId={categoryId.Value}"
+                : "api/products";
+
+            List<ProductDto> products =
+                await GetAsync<List<ProductDto>>(url);
+
+            return products.Select(MapProduct).ToList();
+        }
+
+        public async Task<ApiProduct> GetProductAsync(int productId)
+        {
+            ProductDto product =
+                await GetAsync<ProductDto>($"api/products/{productId}");
+
+            return MapProduct(product);
+        }
+
+        public async Task<List<ApiProduct>> GetFavoriteProductsAsync(int userId)
+        {
+            List<FavoriteDto> favorites =
+                await GetAsync<List<FavoriteDto>>($"api/favorites?userId={userId}");
+
+            return favorites
+                .Where(favorite => favorite.Product != null)
+                .Select(favorite => MapProduct(favorite.Product))
+                .ToList();
+        }
+
+        public async Task<bool> IsFavoriteAsync(int userId, int productId)
+        {
+            FavoriteStatusDto status =
+                await GetAsync<FavoriteStatusDto>(
+                    $"api/favorites/{productId}/status?userId={userId}");
+
+            return status.IsFavorite;
+        }
+
+        public async Task AddFavoriteAsync(int userId, int productId)
+        {
+            await SendAsync(
+                HttpMethod.Post,
+                $"api/favorites/{productId}?userId={userId}",
+                null);
+        }
+
+        public async Task RemoveFavoriteAsync(int userId, int productId)
+        {
+            await SendAsync(
+                HttpMethod.Delete,
+                $"api/favorites/{productId}?userId={userId}",
+                null);
+        }
+
+        public async Task<ApiCart> GetCartAsync(int userId)
+        {
+            CartDto cart =
+                await GetAsync<CartDto>($"api/cart?userId={userId}");
+
+            return new ApiCart
+            {
+                UserId = cart.UserId,
+                TotalPrice = cart.TotalPrice,
+                Items = cart.Items.Select(MapCartItem).ToList()
+            };
+        }
+
+        public async Task AddToCartAsync(int userId, int variantId, int quantity)
+        {
+            await SendAsync(
+                HttpMethod.Post,
+                "api/cart/items",
+                new AddCartItemRequest
+                {
+                    UserId = userId,
+                    VariantId = variantId,
+                    Quantity = quantity
+                });
+        }
+
+        public async Task UpdateCartItemQuantityAsync(int cartItemId, int quantity)
+        {
+            await SendAsync(
+                HttpMethod.Put,
+                $"api/cart/items/{cartItemId}",
+                new UpdateCartItemQuantityRequest
+                {
+                    Quantity = quantity
+                });
+        }
+
+        public async Task RemoveFromCartAsync(int cartItemId)
+        {
+            await SendAsync(
+                HttpMethod.Delete,
+                $"api/cart/items/{cartItemId}",
+                null);
+        }
+
+        private async Task<T> GetAsync<T>(string url)
+        {
+            Exception lastException = null;
+
+            foreach (Uri baseAddress in _baseAddresses)
+            {
+                try
+                {
+                    using (HttpResponseMessage response =
+                        await _httpClient.GetAsync(CreateUri(baseAddress, url)))
+                    {
+                        response.EnsureSuccessStatusCode();
+
+                        string content = await response.Content.ReadAsStringAsync();
+                        return JsonConvert.DeserializeObject<T>(content);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                }
+            }
+
+            throw lastException ?? new InvalidOperationException("API request failed.");
+        }
+
+        private async Task SendAsync(
+            HttpMethod method,
+            string url,
+            object body)
+        {
+            Exception lastException = null;
+
+            foreach (Uri baseAddress in _baseAddresses)
+            {
+                try
+                {
+                    using (var request = new HttpRequestMessage(
+                        method,
+                        CreateUri(baseAddress, url)))
+                    {
+                        if (body != null)
+                        {
+                            string json = JsonConvert.SerializeObject(body);
+                            request.Content =
+                                new StringContent(json, Encoding.UTF8, "application/json");
+                        }
+
+                        using (HttpResponseMessage response =
+                            await _httpClient.SendAsync(request))
+                        {
+                            response.EnsureSuccessStatusCode();
+                            return;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                }
+            }
+
+            throw lastException ?? new InvalidOperationException("API request failed.");
+        }
+
+        private static Uri CreateUri(Uri baseAddress, string relativeUrl)
+        {
+            return new Uri(baseAddress, relativeUrl);
+        }
+
+        private static ApiProduct MapProduct(ProductDto dto)
+        {
+            var product = new Product
+            {
+                Id = dto.Id,
+                Name = dto.Name,
+                Characteristics = dto.Characteristics,
+                CategoryId = dto.CategoryId
+            };
+
+            List<ProductVariant> variants =
+                dto.Variants.Select(variant => new ProductVariant
+                {
+                    Id = variant.Id,
+                    ProductId = dto.Id,
+                    PackageFormatId = variant.PackageFormatId,
+                    Price = variant.Price,
+                    PackageValue = variant.PackageValue,
+                    QuantityInStock = variant.QuantityInStock,
+                    PackageFormat = variant.PackageFormat ?? string.Empty,
+                    PackageUnit = variant.PackageUnit ?? string.Empty
+                }).ToList();
+
+            List<ProductImageAsset> images =
+                dto.Images.Select(image => new ProductImageAsset
+                {
+                    Id = image.Id,
+                    ProductId = dto.Id,
+                    PackageFormatId = image.PackageFormatId,
+                    ImagePath = image.ImagePath,
+                    ImageType = (ImageType)image.ImageType
+                }).ToList();
+
+            return new ApiProduct
+            {
+                Product = product,
+                Variants = variants,
+                Images = images
+            };
+        }
+
+        private static ApiCartItem MapCartItem(CartItemDto dto)
+        {
+            var product = new Product
+            {
+                Id = dto.ProductId ?? 0,
+                Name = dto.ProductName ?? string.Empty,
+                Characteristics = dto.ProductCharacteristics ?? string.Empty
+            };
+
+            var variant = new ProductVariant
+            {
+                Id = dto.VariantId,
+                ProductId = dto.ProductId ?? 0,
+                Price = dto.UnitPrice,
+                PackageValue = dto.PackageValue,
+                PackageFormat = dto.PackageFormat ?? string.Empty,
+                PackageUnit = dto.PackageUnit ?? string.Empty
+            };
+
+            var cartItem = new CartItem
+            {
+                Id = dto.Id,
+                UserId = dto.UserId,
+                ProductVariantId = dto.VariantId,
+                Quantity = dto.Quantity
+            };
+
+            var image = new ProductImageAsset
+            {
+                ProductId = dto.ProductId ?? 0,
+                ImagePath = dto.ImagePath ?? "coffee_beans.png"
+            };
+
+            return new ApiCartItem
+            {
+                CartItem = cartItem,
+                Product = product,
+                Variant = variant,
+                Image = image
+            };
+        }
+
+        private class CategoryDto
+        {
+            public int Id { get; set; }
+
+            public string Name { get; set; }
+        }
+
+        private class ProductDto
+        {
+            public int Id { get; set; }
+
+            public string Name { get; set; }
+
+            public string Characteristics { get; set; }
+
+            public int CategoryId { get; set; }
+
+            public List<ImageDto> Images { get; set; } =
+                new List<ImageDto>();
+
+            public List<VariantDto> Variants { get; set; } =
+                new List<VariantDto>();
+        }
+
+        private class ImageDto
+        {
+            public int Id { get; set; }
+
+            public string ImagePath { get; set; }
+
+            public int ImageType { get; set; }
+
+            public int? PackageFormatId { get; set; }
+        }
+
+        private class VariantDto
+        {
+            public int Id { get; set; }
+
+            public decimal Price { get; set; }
+
+            public int PackageFormatId { get; set; }
+
+            public int PackageValue { get; set; }
+
+            public int QuantityInStock { get; set; }
+
+            public string PackageFormat { get; set; }
+
+            public string PackageUnit { get; set; }
+        }
+
+        private class FavoriteDto
+        {
+            public ProductDto Product { get; set; }
+        }
+
+        private class FavoriteStatusDto
+        {
+            public bool IsFavorite { get; set; }
+        }
+
+        private class CartDto
+        {
+            public int UserId { get; set; }
+
+            public List<CartItemDto> Items { get; set; } =
+                new List<CartItemDto>();
+
+            public decimal TotalPrice { get; set; }
+        }
+
+        private class CartItemDto
+        {
+            public int Id { get; set; }
+
+            public int UserId { get; set; }
+
+            public int VariantId { get; set; }
+
+            public int Quantity { get; set; }
+
+            public decimal UnitPrice { get; set; }
+
+            public int? ProductId { get; set; }
+
+            public string ProductName { get; set; }
+
+            public string ProductCharacteristics { get; set; }
+
+            public string PackageFormat { get; set; }
+
+            public string PackageUnit { get; set; }
+
+            public int PackageValue { get; set; }
+
+            public string ImagePath { get; set; }
+        }
+
+        private class AddCartItemRequest
+        {
+            public int VariantId { get; set; }
+
+            public int Quantity { get; set; }
+
+            public int UserId { get; set; }
+        }
+
+        private class UpdateCartItemQuantityRequest
+        {
+            public int Quantity { get; set; }
+        }
+    }
+
+    public class ApiProduct
+    {
+        public Product Product { get; set; }
+
+        public List<ProductVariant> Variants { get; set; } =
+            new List<ProductVariant>();
+
+        public List<ProductImageAsset> Images { get; set; } =
+            new List<ProductImageAsset>();
+    }
+
+    public class ApiCart
+    {
+        public int UserId { get; set; }
+
+        public decimal TotalPrice { get; set; }
+
+        public List<ApiCartItem> Items { get; set; } =
+            new List<ApiCartItem>();
+    }
+
+    public class ApiCartItem
+    {
+        public CartItem CartItem { get; set; }
+
+        public Product Product { get; set; }
+
+        public ProductVariant Variant { get; set; }
+
+        public ProductImageAsset Image { get; set; }
+    }
+}
