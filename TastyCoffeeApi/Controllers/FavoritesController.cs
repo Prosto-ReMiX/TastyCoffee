@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TastyCoffeeApi.Data;
 using TastyCoffeeApi.Models;
+using TastyCoffeeApi.Security;
 
 namespace TastyCoffeeApi.Controllers;
 
@@ -17,16 +18,25 @@ public class FavoritesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] int userId = 0)
+    public async Task<IActionResult> Get()
     {
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
         var favorites = await _dbContext.Favorites
             .AsNoTracking()
-            .Where(favorite => favorite.UserId == userId)
+            .Where(favorite =>
+                favorite.OwnerType == owner.Value.Type &&
+                favorite.OwnerId == owner.Value.Id)
             .OrderBy(favorite => favorite.Id)
             .Select(favorite => new
             {
                 favorite.Id,
                 favorite.ProductId,
+                favorite.OwnerType,
+                favorite.OwnerId,
                 Product = favorite.Product == null ? null : new
                 {
                     favorite.Product.Id,
@@ -66,41 +76,57 @@ public class FavoritesController : ControllerBase
     }
 
     [HttpGet("{productId:int}/status")]
-    public async Task<IActionResult> GetStatus(int productId, [FromQuery] int userId = 0)
+    public async Task<IActionResult> GetStatus(int productId)
     {
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
         var isFavorite = await _dbContext.Favorites
             .AsNoTracking()
-            .AnyAsync(favorite => favorite.UserId == userId && favorite.ProductId == productId);
+            .AnyAsync(favorite =>
+                favorite.OwnerType == owner.Value.Type &&
+                favorite.OwnerId == owner.Value.Id &&
+                favorite.ProductId == productId);
 
         return Ok(new
         {
             ProductId = productId,
-            UserId = userId,
+            OwnerType = owner.Value.Type,
+            OwnerId = owner.Value.Id,
             IsFavorite = isFavorite
         });
     }
 
     [HttpPost("{productId:int}")]
-    public async Task<IActionResult> Add(int productId, [FromQuery] int userId = 0)
+    public async Task<IActionResult> Add(int productId)
     {
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
         var productExists = await _dbContext.Products
             .AsNoTracking()
             .AnyAsync(product => product.Id == productId);
 
         if (!productExists)
-        {
             return NotFound(new { Message = "Product not found." });
-        }
 
         var favorite = await _dbContext.Favorites
-            .FirstOrDefaultAsync(item => item.UserId == userId && item.ProductId == productId);
+            .FirstOrDefaultAsync(item =>
+                item.OwnerType == owner.Value.Type &&
+                item.OwnerId == owner.Value.Id &&
+                item.ProductId == productId);
 
         if (favorite is not null)
         {
             return Ok(new
             {
                 favorite.Id,
-                favorite.UserId,
+                favorite.OwnerType,
+                favorite.OwnerId,
                 favorite.ProductId,
                 IsFavorite = true
             });
@@ -108,36 +134,49 @@ public class FavoritesController : ControllerBase
 
         favorite = new Favorite
         {
-            UserId = userId,
+            OwnerType = owner.Value.Type,
+            OwnerId = owner.Value.Id,
             ProductId = productId
         };
 
         _dbContext.Favorites.Add(favorite);
         await _dbContext.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetStatus), new { productId, userId }, new
+        return CreatedAtAction(nameof(GetStatus), new { productId }, new
         {
             favorite.Id,
-            favorite.UserId,
+            favorite.OwnerType,
+            favorite.OwnerId,
             favorite.ProductId,
             IsFavorite = true
         });
     }
 
     [HttpDelete("{productId:int}")]
-    public async Task<IActionResult> Remove(int productId, [FromQuery] int userId = 0)
+    public async Task<IActionResult> Remove(int productId)
     {
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
         var favorite = await _dbContext.Favorites
-            .FirstOrDefaultAsync(item => item.UserId == userId && item.ProductId == productId);
+            .FirstOrDefaultAsync(item =>
+                item.OwnerType == owner.Value.Type &&
+                item.OwnerId == owner.Value.Id &&
+                item.ProductId == productId);
 
         if (favorite is null)
-        {
             return NoContent();
-        }
 
         _dbContext.Favorites.Remove(favorite);
         await _dbContext.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private Task<OwnerIdentity?> ResolveOwnerAsync()
+    {
+        return OwnerContext.ResolveAsync(HttpContext, _dbContext);
     }
 }

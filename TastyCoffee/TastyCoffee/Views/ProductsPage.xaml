@@ -6,20 +6,30 @@
     xmlns:ContentView="clr-namespace:TastyCoffee.Views.Controls"
     Title="Товары">
 
-    <StackLayout Padding="15">
-        <SearchBar Placeholder="Поиск товара" />
-        <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
+    <Grid Padding="15">
+        <Label
+            FontAttributes="Bold"
+            FontSize="20"
+            HorizontalOptions="Center"
+            IsVisible="{Binding IsOffline}"
+            Text="Нет подключения к интернету"
+            VerticalOptions="Center" />
 
-            <CollectionView.ItemsLayout>
-                <GridItemsLayout Orientation="Vertical" Span="2" />
-            </CollectionView.ItemsLayout>
+        <StackLayout IsVisible="{Binding IsOnline}">
+            <SearchBar Placeholder="Поиск товара" />
+            <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <ContentView:ProductCardView />
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="2" />
+                </CollectionView.ItemsLayout>
 
-        </CollectionView>
-    </StackLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <ContentView:ProductCardView />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+        </StackLayout>
+    </Grid>
 </ContentPage>

@@ -63,7 +63,31 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
-            User user = await LoginWithApiFallbackAsync();
+            if (!await App.Connectivity.IsOnlineAsync())
+            {
+                await Application.Current.MainPage.DisplayAlert(
+                    "Ошибка",
+                    "Нет подключения к интернету",
+                    "OK");
+
+                return;
+            }
+
+            User user;
+
+            try
+            {
+                user = await App.Api.LoginAsync(Email, Password);
+            }
+            catch
+            {
+                await Application.Current.MainPage.DisplayAlert(
+                    "Ошибка",
+                    "Неверный Email или пароль",
+                    "OK");
+
+                return;
+            }
 
             if (user == null)
             {
@@ -82,18 +106,5 @@ namespace TastyCoffee.ViewModels
                     new MainTabsPage());
         }
 
-        private async Task<User> LoginWithApiFallbackAsync()
-        {
-            try
-            {
-                return await App.Api.LoginAsync(Email, Password);
-            }
-            catch
-            {
-                return await App.Database.LoginAsync(
-                    Email,
-                    Password);
-            }
-        }
     }
 }

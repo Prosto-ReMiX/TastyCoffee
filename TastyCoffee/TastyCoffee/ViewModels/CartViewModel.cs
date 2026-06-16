@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using TastyCoffee.Models;
 using TastyCoffee.Services;
 using TastyCoffee.Views;
 
@@ -31,24 +30,16 @@ namespace TastyCoffee.ViewModels
         {
             Items.Clear();
 
-            if (App.CurrentUser == null)
+            if (!await RefreshOnlineStatusAsync())
             {
                 TotalPrice = 0;
                 return;
             }
 
-            if (await TryLoadCartFromApiAsync())
-                return;
-
-            await LoadCartFromDatabaseAsync();
-        }
-
-        private async Task<bool> TryLoadCartFromApiAsync()
-        {
             try
             {
                 ApiCart cart =
-                    await App.Api.GetCartAsync(App.CurrentUser.Id);
+                    await App.Api.GetCartAsync(App.CurrentUser?.Id ?? 0);
 
                 foreach (ApiCartItem cartItem in cart.Items)
                 {
@@ -66,54 +57,13 @@ namespace TastyCoffee.ViewModels
                 }
 
                 TotalPrice = cart.TotalPrice;
-                return true;
             }
             catch
             {
                 Items.Clear();
-                return false;
+                TotalPrice = 0;
+                IsOffline = true;
             }
-        }
-
-        private async Task LoadCartFromDatabaseAsync()
-        {
-            var cartItems =
-                await App.Database.GetCartItemsAsync(App.CurrentUser.Id);
-
-            foreach (CartItem cartItem in cartItems)
-            {
-                ProductVariant variant =
-                    await App.Database.GetProductVariantAsync(
-                        cartItem.ProductVariantId);
-
-                if (variant == null)
-                    continue;
-
-                Product product =
-                    await App.Database.GetProductAsync(variant.ProductId);
-
-                if (product == null)
-                    continue;
-
-                ProductImageAsset image =
-                    await App.Database.GetProductImageAsync(
-                        product.Id,
-                        variant);
-
-                var itemViewModel =
-                    new CartItemViewModel(
-                        cartItem,
-                        product,
-                        variant,
-                        image);
-
-                itemViewModel.Removed += RemoveItem;
-                itemViewModel.QuantityChanged += RecalculateTotal;
-
-                Items.Add(itemViewModel);
-            }
-
-            RecalculateTotal();
         }
 
         private void RemoveItem(CartItemViewModel item)

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TastyCoffeeApi.Data;
 using TastyCoffeeApi.Models;
+using TastyCoffeeApi.Security;
 
 namespace TastyCoffeeApi.Controllers;
 
@@ -17,15 +18,23 @@ public class CartController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] int userId = 0)
+    public async Task<IActionResult> Get()
     {
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
         var items = await _dbContext.CartItems
             .AsNoTracking()
-            .Where(item => item.UserId == userId)
+            .Where(item =>
+                item.OwnerType == owner.Value.Type &&
+                item.OwnerId == owner.Value.Id)
             .OrderBy(item => item.Id)
             .Select(item => new CartItemResponse(
                 item.Id,
-                item.UserId,
+                item.OwnerType,
+                item.OwnerId,
                 item.VariantId,
                 item.Quantity,
                 item.Variant == null ? 0 : item.Variant.Price,
@@ -51,7 +60,8 @@ public class CartController : ControllerBase
 
         return Ok(new
         {
-            UserId = userId,
+            OwnerType = owner.Value.Type,
+            OwnerId = owner.Value.Id,
             Items = items,
             TotalPrice = items.Sum(item => item.TotalPrice)
         });
@@ -60,24 +70,31 @@ public class CartController : ControllerBase
     [HttpPost("items")]
     public async Task<IActionResult> AddItem([FromBody] AddCartItemRequest request)
     {
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
         var quantity = Math.Max(1, request.Quantity);
         var variantExists = await _dbContext.ProductVariants
             .AsNoTracking()
             .AnyAsync(variant => variant.Id == request.VariantId);
 
         if (!variantExists)
-        {
             return NotFound(new { Message = "Product variant not found." });
-        }
 
         var item = await _dbContext.CartItems
-            .FirstOrDefaultAsync(cartItem => cartItem.UserId == request.UserId && cartItem.VariantId == request.VariantId);
+            .FirstOrDefaultAsync(cartItem =>
+                cartItem.OwnerType == owner.Value.Type &&
+                cartItem.OwnerId == owner.Value.Id &&
+                cartItem.VariantId == request.VariantId);
 
         if (item is null)
         {
             item = new CartItem
             {
-                UserId = request.UserId,
+                OwnerType = owner.Value.Type,
+                OwnerId = owner.Value.Id,
                 VariantId = request.VariantId,
                 Quantity = quantity
             };
@@ -91,10 +108,11 @@ public class CartController : ControllerBase
 
         await _dbContext.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Get), new { userId = item.UserId }, new
+        return CreatedAtAction(nameof(Get), null, new
         {
             item.Id,
-            item.UserId,
+            item.OwnerType,
+            item.OwnerId,
             item.VariantId,
             item.Quantity
         });
@@ -103,12 +121,19 @@ public class CartController : ControllerBase
     [HttpPut("items/{id:int}")]
     public async Task<IActionResult> UpdateItemQuantity(int id, [FromBody] UpdateCartItemQuantityRequest request)
     {
-        var item = await _dbContext.CartItems.FirstOrDefaultAsync(cartItem => cartItem.Id == id);
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
+        var item = await _dbContext.CartItems
+            .FirstOrDefaultAsync(cartItem => cartItem.Id == id);
 
         if (item is null)
-        {
             return NotFound();
-        }
+
+        if (!IsOwner(item, owner.Value))
+            return Forbid();
 
         if (request.Quantity <= 0)
         {
@@ -124,7 +149,8 @@ public class CartController : ControllerBase
         return Ok(new
         {
             item.Id,
-            item.UserId,
+            item.OwnerType,
+            item.OwnerId,
             item.VariantId,
             item.Quantity
         });
@@ -133,12 +159,19 @@ public class CartController : ControllerBase
     [HttpDelete("items/{id:int}")]
     public async Task<IActionResult> RemoveItem(int id)
     {
-        var item = await _dbContext.CartItems.FirstOrDefaultAsync(cartItem => cartItem.Id == id);
+        OwnerIdentity? owner = await ResolveOwnerAsync();
+
+        if (owner is null)
+            return Unauthorized(new { Message = "Owner is not resolved." });
+
+        var item = await _dbContext.CartItems
+            .FirstOrDefaultAsync(cartItem => cartItem.Id == id);
 
         if (item is null)
-        {
             return NoContent();
-        }
+
+        if (!IsOwner(item, owner.Value))
+            return Forbid();
 
         _dbContext.CartItems.Remove(item);
         await _dbContext.SaveChangesAsync();
@@ -146,13 +179,14 @@ public class CartController : ControllerBase
         return NoContent();
     }
 
-    public record AddCartItemRequest(int VariantId, int Quantity = 1, int UserId = 0);
+    public record AddCartItemRequest(int VariantId, int Quantity = 1);
 
     public record UpdateCartItemQuantityRequest(int Quantity);
 
     public record CartItemResponse(
         int Id,
-        int UserId,
+        OwnerType OwnerType,
+        int OwnerId,
         int VariantId,
         int Quantity,
         decimal UnitPrice,
@@ -164,4 +198,15 @@ public class CartController : ControllerBase
         string? PackageUnit,
         int PackageValue,
         string? ImagePath);
+
+    private Task<OwnerIdentity?> ResolveOwnerAsync()
+    {
+        return OwnerContext.ResolveAsync(HttpContext, _dbContext);
+    }
+
+    private static bool IsOwner(CartItem item, OwnerIdentity owner)
+    {
+        return item.OwnerType == owner.Type &&
+            item.OwnerId == owner.Id;
+    }
 }

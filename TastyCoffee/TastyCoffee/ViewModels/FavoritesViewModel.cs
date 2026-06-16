@@ -16,21 +16,14 @@ namespace TastyCoffee.ViewModels
         {
             Products.Clear();
 
-            if (App.CurrentUser == null)
+            if (!await RefreshOnlineStatusAsync())
                 return;
 
-            if (await TryLoadFavoritesFromApiAsync())
-                return;
-
-            await LoadFavoritesFromDatabaseAsync();
-        }
-
-        private async Task<bool> TryLoadFavoritesFromApiAsync()
-        {
             try
             {
                 var products =
-                    await App.Api.GetFavoriteProductsAsync(App.CurrentUser.Id);
+                    await App.Api.GetFavoriteProductsAsync(
+                        App.CurrentUser?.Id ?? 0);
 
                 foreach (ApiProduct product in products)
                 {
@@ -54,49 +47,11 @@ namespace TastyCoffee.ViewModels
                             true,
                             RemoveProduct));
                 }
-
-                return true;
             }
             catch
             {
                 Products.Clear();
-                return false;
-            }
-        }
-
-        private async Task LoadFavoritesFromDatabaseAsync()
-        {
-            var favorites =
-                await App.Database.GetFavoritesAsync(App.CurrentUser.Id);
-
-            foreach (var favorite in favorites)
-            {
-                Product product =
-                    await App.Database.GetProductAsync(favorite.ProductId);
-
-                if (product == null)
-                    continue;
-
-                var variants =
-                    await App.Database.GetProductVariantsAsync(product.Id);
-
-                ProductVariant variant = variants.FirstOrDefault();
-
-                if (variant == null)
-                    continue;
-
-                ProductImageAsset image =
-                    await App.Database.GetProductImageAsync(
-                        product.Id,
-                        variant);
-
-                Products.Add(
-                    new ProductCardViewModel(
-                        product,
-                        variant,
-                        image?.ImagePath ?? "coffee_beans.png",
-                        true,
-                        RemoveProduct));
+                IsOffline = true;
             }
         }
 

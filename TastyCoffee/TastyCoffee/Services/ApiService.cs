@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using TastyCoffee.Models;
+using Xamarin.Essentials;
 
 namespace TastyCoffee.Services
 {
@@ -14,7 +15,10 @@ namespace TastyCoffee.Services
     {
         private readonly HttpClient _httpClient;
         private readonly List<Uri> _baseAddresses;
+        private const string GuestSessionHeader = "X-Guest-Session";
+        private const string GuestSessionStorageKey = "guest_session_key";
         private string _jwtToken;
+        private string _guestSessionKey;
 
         public ApiService(params string[] baseUrls)
         {
@@ -65,6 +69,8 @@ namespace TastyCoffee.Services
 
         public async Task<User> LoginAsync(string email, string password)
         {
+            await EnsureGuestSessionAsync();
+
             AuthResponseDto response =
                 await SendAsync<AuthResponseDto>(
                     HttpMethod.Post,
@@ -88,6 +94,8 @@ namespace TastyCoffee.Services
             string password,
             string address = "")
         {
+            await EnsureGuestSessionAsync();
+
             AuthResponseDto response =
                 await SendAsync<AuthResponseDto>(
                     HttpMethod.Post,
@@ -127,10 +135,12 @@ namespace TastyCoffee.Services
             return MapProduct(product);
         }
 
-        public async Task<List<ApiProduct>> GetFavoriteProductsAsync(int userId)
+        public async Task<List<ApiProduct>> GetFavoriteProductsAsync(int userId = 0)
         {
+            await EnsureGuestSessionAsync();
+
             List<FavoriteDto> favorites =
-                await GetAsync<List<FavoriteDto>>($"api/favorites?userId={userId}");
+                await GetAsync<List<FavoriteDto>>("api/favorites");
 
             return favorites
                 .Where(favorite => favorite.Product != null)
@@ -138,10 +148,12 @@ namespace TastyCoffee.Services
                 .ToList();
         }
 
-        public async Task<List<int>> GetFavoriteProductIdsAsync(int userId)
+        public async Task<List<int>> GetFavoriteProductIdsAsync(int userId = 0)
         {
+            await EnsureGuestSessionAsync();
+
             List<FavoriteDto> favorites =
-                await GetAsync<List<FavoriteDto>>($"api/favorites?userId={userId}");
+                await GetAsync<List<FavoriteDto>>("api/favorites");
 
             return favorites
                 .Select(favorite => favorite.ProductId)
@@ -151,37 +163,46 @@ namespace TastyCoffee.Services
 
         public async Task<bool> IsFavoriteAsync(int userId, int productId)
         {
+            await EnsureGuestSessionAsync();
+
             FavoriteStatusDto status =
                 await GetAsync<FavoriteStatusDto>(
-                    $"api/favorites/{productId}/status?userId={userId}");
+                    $"api/favorites/{productId}/status");
 
             return status.IsFavorite;
         }
 
         public async Task AddFavoriteAsync(int userId, int productId)
         {
+            await EnsureGuestSessionAsync();
+
             await SendAsync(
                 HttpMethod.Post,
-                $"api/favorites/{productId}?userId={userId}",
+                $"api/favorites/{productId}",
                 null);
         }
 
         public async Task RemoveFavoriteAsync(int userId, int productId)
         {
+            await EnsureGuestSessionAsync();
+
             await SendAsync(
                 HttpMethod.Delete,
-                $"api/favorites/{productId}?userId={userId}",
+                $"api/favorites/{productId}",
                 null);
         }
 
-        public async Task<ApiCart> GetCartAsync(int userId)
+        public async Task<ApiCart> GetCartAsync(int userId = 0)
         {
+            await EnsureGuestSessionAsync();
+
             CartDto cart =
-                await GetAsync<CartDto>($"api/cart?userId={userId}");
+                await GetAsync<CartDto>("api/cart");
 
             return new ApiCart
             {
-                UserId = cart.UserId,
+                OwnerType = cart.OwnerType,
+                OwnerId = cart.OwnerId,
                 TotalPrice = cart.TotalPrice,
                 Items = cart.Items.Select(MapCartItem).ToList()
             };
@@ -189,12 +210,13 @@ namespace TastyCoffee.Services
 
         public async Task AddToCartAsync(int userId, int variantId, int quantity)
         {
+            await EnsureGuestSessionAsync();
+
             await SendAsync(
                 HttpMethod.Post,
                 "api/cart/items",
                 new AddCartItemRequest
                 {
-                    UserId = userId,
                     VariantId = variantId,
                     Quantity = quantity
                 });
@@ -311,15 +333,49 @@ namespace TastyCoffee.Services
         private void ApplyToken(string token)
         {
             _jwtToken = token;
+            _guestSessionKey = null;
+            SecureStorage.Remove(GuestSessionStorageKey);
+        }
+
+        private async Task EnsureGuestSessionAsync()
+        {
+            if (!string.IsNullOrWhiteSpace(_jwtToken) ||
+                !string.IsNullOrWhiteSpace(_guestSessionKey))
+                return;
+
+            _guestSessionKey =
+                await SecureStorage.GetAsync(GuestSessionStorageKey);
+
+            if (!string.IsNullOrWhiteSpace(_guestSessionKey))
+                return;
+
+            GuestSessionDto session =
+                await SendAsync<GuestSessionDto>(
+                    HttpMethod.Post,
+                    "api/guest/session",
+                    null);
+
+            _guestSessionKey = session.SessionKey;
+
+            await SecureStorage.SetAsync(
+                GuestSessionStorageKey,
+                _guestSessionKey);
         }
 
         private void ApplyAuthorizationHeader(HttpRequestMessage request)
         {
-            if (string.IsNullOrWhiteSpace(_jwtToken))
+            if (!string.IsNullOrWhiteSpace(_jwtToken))
+            {
+                request.Headers.Authorization =
+                    new AuthenticationHeaderValue("Bearer", _jwtToken);
                 return;
+            }
 
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", _jwtToken);
+            if (!string.IsNullOrWhiteSpace(_guestSessionKey))
+            {
+                request.Headers.Remove(GuestSessionHeader);
+                request.Headers.Add(GuestSessionHeader, _guestSessionKey);
+            }
         }
 
         private static Uri CreateUri(Uri baseAddress, string relativeUrl)
@@ -406,7 +462,8 @@ namespace TastyCoffee.Services
             var cartItem = new CartItem
             {
                 Id = dto.Id,
-                UserId = dto.UserId,
+                OwnerType = dto.OwnerType,
+                OwnerId = dto.OwnerId,
                 ProductVariantId = dto.VariantId,
                 Quantity = dto.Quantity
             };
@@ -462,6 +519,13 @@ namespace TastyCoffee.Services
             public string Token { get; set; }
 
             public DateTime ExpiresAt { get; set; }
+        }
+
+        private class GuestSessionDto
+        {
+            public string SessionKey { get; set; }
+
+            public DateTime? ExpiresAt { get; set; }
         }
 
         private class UserDto
@@ -528,6 +592,10 @@ namespace TastyCoffee.Services
 
         private class FavoriteDto
         {
+            public string OwnerType { get; set; }
+
+            public int OwnerId { get; set; }
+
             public int ProductId { get; set; }
 
             public ProductDto Product { get; set; }
@@ -540,7 +608,9 @@ namespace TastyCoffee.Services
 
         private class CartDto
         {
-            public int UserId { get; set; }
+            public string OwnerType { get; set; }
+
+            public int OwnerId { get; set; }
 
             public List<CartItemDto> Items { get; set; } =
                 new List<CartItemDto>();
@@ -552,7 +622,9 @@ namespace TastyCoffee.Services
         {
             public int Id { get; set; }
 
-            public int UserId { get; set; }
+            public string OwnerType { get; set; }
+
+            public int OwnerId { get; set; }
 
             public int VariantId { get; set; }
 
@@ -580,8 +652,6 @@ namespace TastyCoffee.Services
             public int VariantId { get; set; }
 
             public int Quantity { get; set; }
-
-            public int UserId { get; set; }
         }
 
         private class UpdateCartItemQuantityRequest
@@ -603,7 +673,9 @@ namespace TastyCoffee.Services
 
     public class ApiCart
     {
-        public int UserId { get; set; }
+        public string OwnerType { get; set; }
+
+        public int OwnerId { get; set; }
 
         public decimal TotalPrice { get; set; }
 

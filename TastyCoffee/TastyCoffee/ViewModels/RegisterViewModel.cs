@@ -134,13 +134,29 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
-            User user = await RegisterWithApiFallbackAsync();
-
-            if (user == null)
+            if (!await App.Connectivity.IsOnlineAsync())
             {
                 await ShowError(
-                    "Ошибка регистрации");
+                    "Нет подключения к интернету");
 
+                return;
+            }
+
+            User user;
+
+            try
+            {
+                user =
+                    await App.Api.RegisterAsync(
+                        FirstName,
+                        LastName,
+                        Email,
+                        Phone,
+                        Password);
+            }
+            catch
+            {
+                await ShowError("Ошибка регистрации");
                 return;
             }
 
@@ -154,42 +170,6 @@ namespace TastyCoffee.ViewModels
             Application.Current.MainPage =
                 new NavigationPage(
                     new MainTabsPage());
-        }
-
-        private async Task<User> RegisterWithApiFallbackAsync()
-        {
-            try
-            {
-                return await App.Api.RegisterAsync(
-                    FirstName,
-                    LastName,
-                    Email,
-                    Phone,
-                    Password);
-            }
-            catch
-            {
-                bool exists =
-                    await App.Database.UserExistsAsync(Email);
-
-                if (exists)
-                    return null;
-
-                User user = new User
-                {
-                    FirstName = FirstName,
-                    LastName = LastName,
-                    Email = Email,
-                    Phone = Phone,
-                    Password = PasswordService.HashPassword(Password),
-                    Role = UserRole.User
-                };
-
-                bool result =
-                    await App.Database.RegisterUserAsync(user);
-
-                return result ? user : null;
-            }
         }
 
         private async Task ShowError(string message)

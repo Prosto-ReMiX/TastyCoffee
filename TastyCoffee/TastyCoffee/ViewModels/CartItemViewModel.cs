@@ -70,56 +70,52 @@ namespace TastyCoffee.ViewModels
         {
             if (Quantity <= 1)
             {
-                await RemoveFromCartAsync(Id);
-                Removed?.Invoke(this);
+                if (await RemoveFromCartAsync(Id))
+                    Removed?.Invoke(this);
+
                 return;
             }
 
-            Quantity--;
-            await SaveQuantityAsync();
+            if (await SaveQuantityAsync(Quantity - 1))
+                Quantity--;
         }
 
         private async Task IncreaseQuantityAsync()
         {
-            Quantity++;
-            await SaveQuantityAsync();
+            if (await SaveQuantityAsync(Quantity + 1))
+                Quantity++;
         }
 
-        private async Task SaveQuantityAsync()
+        private async Task<bool> SaveQuantityAsync(int quantity)
         {
-            await UpdateCartItemQuantityAsync(Id, Quantity);
+            if (!await UpdateCartItemQuantityAsync(Id, quantity))
+                return false;
 
             QuantityChanged?.Invoke();
+            return true;
         }
 
-        private static async Task RemoveFromCartAsync(int cartItemId)
+        private static async Task<bool> RemoveFromCartAsync(int cartItemId)
         {
-            try
-            {
-                await App.Api.RemoveFromCartAsync(cartItemId);
-            }
-            catch
-            {
-                await App.Database.RemoveFromCartAsync(cartItemId);
-            }
+            if (!await App.Connectivity.IsOnlineAsync())
+                return false;
+
+            await App.Api.RemoveFromCartAsync(cartItemId);
+            return true;
         }
 
-        private static async Task UpdateCartItemQuantityAsync(
+        private static async Task<bool> UpdateCartItemQuantityAsync(
             int cartItemId,
             int quantity)
         {
-            try
-            {
-                await App.Api.UpdateCartItemQuantityAsync(
-                    cartItemId,
-                    quantity);
-            }
-            catch
-            {
-                await App.Database.UpdateCartItemQuantityAsync(
-                    cartItemId,
-                    quantity);
-            }
+            if (!await App.Connectivity.IsOnlineAsync())
+                return false;
+
+            await App.Api.UpdateCartItemQuantityAsync(
+                cartItemId,
+                quantity);
+
+            return true;
         }
     }
 }

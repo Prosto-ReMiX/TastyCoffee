@@ -32,6 +32,8 @@ public class TastyCoffeeDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<GuestSession> GuestSessions => Set<GuestSession>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -102,6 +104,8 @@ public class TastyCoffeeDbContext : DbContext
         modelBuilder.Entity<Favorite>(entity =>
         {
             entity.ToTable("Favorites");
+            entity.HasIndex(x => new { x.OwnerType, x.OwnerId, x.ProductId })
+                .IsUnique();
             entity.HasOne(x => x.Product)
                 .WithMany()
                 .HasForeignKey(x => x.ProductId);
@@ -110,6 +114,8 @@ public class TastyCoffeeDbContext : DbContext
         modelBuilder.Entity<CartItem>(entity =>
         {
             entity.ToTable("CartItems");
+            entity.HasIndex(x => new { x.OwnerType, x.OwnerId, x.VariantId })
+                .IsUnique();
             entity.HasOne(x => x.Variant)
                 .WithMany()
                 .HasForeignKey(x => x.VariantId);
@@ -120,6 +126,7 @@ public class TastyCoffeeDbContext : DbContext
             entity.ToTable("Orders");
             entity.Property(x => x.Status).HasMaxLength(64).IsRequired();
             entity.Property(x => x.TotalPrice).HasPrecision(10, 2);
+            entity.HasIndex(x => new { x.OwnerType, x.OwnerId });
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
@@ -145,6 +152,13 @@ public class TastyCoffeeDbContext : DbContext
             entity.Property(x => x.Address).HasMaxLength(500);
             entity.Property(x => x.Password).HasMaxLength(255);
             entity.HasIndex(x => x.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<GuestSession>(entity =>
+        {
+            entity.ToTable("GuestSessions");
+            entity.Property(x => x.SessionKey).HasMaxLength(64).IsRequired();
+            entity.HasIndex(x => x.SessionKey).IsUnique();
         });
     }
 }

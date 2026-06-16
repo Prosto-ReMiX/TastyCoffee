@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Text;
 using TastyCoffeeApi.Data;
 using TastyCoffeeApi.Models;
+using TastyCoffeeApi.Security;
 
 namespace TastyCoffeeApi.Controllers;
 
@@ -56,6 +57,7 @@ public class AuthController : ControllerBase
 
         _dbContext.Users.Add(user);
         await _dbContext.SaveChangesAsync();
+        await ConvertGuestSessionAsync(user.Id);
 
         return Ok(CreateAuthResponse(user));
     }
@@ -72,6 +74,8 @@ public class AuthController : ControllerBase
         {
             return Unauthorized(new { Message = "Invalid email or password." });
         }
+
+        await ConvertGuestSessionAsync(user.Id);
 
         return Ok(CreateAuthResponse(user));
     }
@@ -145,6 +149,103 @@ public class AuthController : ControllerBase
                 user.Address),
             new JwtSecurityTokenHandler().WriteToken(token),
             expiresAt);
+    }
+
+    private async Task ConvertGuestSessionAsync(int userId)
+    {
+        string? sessionKey =
+            HttpContext.Request.Headers[OwnerContext.GuestSessionHeader]
+                .FirstOrDefault();
+
+        if (string.IsNullOrWhiteSpace(sessionKey))
+            return;
+
+        GuestSession? session = await _dbContext.GuestSessions
+            .FirstOrDefaultAsync(item =>
+                item.SessionKey == sessionKey &&
+                !item.IsConverted);
+
+        if (session is null)
+            return;
+
+        await MoveGuestFavoritesAsync(session.Id, userId);
+        await MoveGuestCartAsync(session.Id, userId);
+        await MoveGuestOrdersAsync(session.Id, userId);
+
+        session.IsConverted = true;
+        session.ConvertedUserId = userId;
+        session.LastSeenAt = DateTime.UtcNow;
+
+        await _dbContext.SaveChangesAsync();
+    }
+
+    private async Task MoveGuestFavoritesAsync(int guestId, int userId)
+    {
+        List<Favorite> guestFavorites = await _dbContext.Favorites
+            .Where(item =>
+                item.OwnerType == OwnerType.Guest &&
+                item.OwnerId == guestId)
+            .ToListAsync();
+
+        foreach (Favorite favorite in guestFavorites)
+        {
+            bool exists = await _dbContext.Favorites.AnyAsync(item =>
+                item.OwnerType == OwnerType.User &&
+                item.OwnerId == userId &&
+                item.ProductId == favorite.ProductId);
+
+            if (exists)
+            {
+                _dbContext.Favorites.Remove(favorite);
+                continue;
+            }
+
+            favorite.OwnerType = OwnerType.User;
+            favorite.OwnerId = userId;
+        }
+    }
+
+    private async Task MoveGuestCartAsync(int guestId, int userId)
+    {
+        List<CartItem> guestItems = await _dbContext.CartItems
+            .Where(item =>
+                item.OwnerType == OwnerType.Guest &&
+                item.OwnerId == guestId)
+            .ToListAsync();
+
+        foreach (CartItem guestItem in guestItems)
+        {
+            CartItem? userItem = await _dbContext.CartItems
+                .FirstOrDefaultAsync(item =>
+                    item.OwnerType == OwnerType.User &&
+                    item.OwnerId == userId &&
+                    item.VariantId == guestItem.VariantId);
+
+            if (userItem is not null)
+            {
+                userItem.Quantity += guestItem.Quantity;
+                _dbContext.CartItems.Remove(guestItem);
+                continue;
+            }
+
+            guestItem.OwnerType = OwnerType.User;
+            guestItem.OwnerId = userId;
+        }
+    }
+
+    private async Task MoveGuestOrdersAsync(int guestId, int userId)
+    {
+        List<Order> guestOrders = await _dbContext.Orders
+            .Where(item =>
+                item.OwnerType == OwnerType.Guest &&
+                item.OwnerId == guestId)
+            .ToListAsync();
+
+        foreach (Order order in guestOrders)
+        {
+            order.OwnerType = OwnerType.User;
+            order.OwnerId = userId;
+        }
     }
 
     public record LoginRequest(

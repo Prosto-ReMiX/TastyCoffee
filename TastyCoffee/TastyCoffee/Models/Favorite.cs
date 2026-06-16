@@ -1,19 +1,14 @@
-using SQLite;
-
+﻿
 namespace TastyCoffee.Models
 {
-    [Table("Favorites")]
     public class Favorite
     {
-        [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
-        [Indexed]
-        [NotNull]
-        public int UserId { get; set; }
+        public string OwnerType { get; set; }
 
-        [Indexed]
-        [NotNull]
+        public int OwnerId { get; set; }
+
         public int ProductId { get; set; }
     }
 }
