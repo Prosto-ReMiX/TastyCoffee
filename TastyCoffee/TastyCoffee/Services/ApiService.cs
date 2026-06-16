@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using TastyCoffee.Models;
@@ -13,6 +14,7 @@ namespace TastyCoffee.Services
     {
         private readonly HttpClient _httpClient;
         private readonly List<Uri> _baseAddresses;
+        private string _jwtToken;
 
         public ApiService(params string[] baseUrls)
         {
@@ -61,6 +63,50 @@ namespace TastyCoffee.Services
                 .ToList();
         }
 
+        public async Task<User> LoginAsync(string email, string password)
+        {
+            AuthResponseDto response =
+                await SendAsync<AuthResponseDto>(
+                    HttpMethod.Post,
+                    "api/auth/login",
+                    new LoginRequest
+                    {
+                        Email = email,
+                        Password = password
+                    });
+
+            ApplyToken(response.Token);
+
+            return MapUser(response.User);
+        }
+
+        public async Task<User> RegisterAsync(
+            string firstName,
+            string lastName,
+            string email,
+            string phone,
+            string password,
+            string address = "")
+        {
+            AuthResponseDto response =
+                await SendAsync<AuthResponseDto>(
+                    HttpMethod.Post,
+                    "api/auth/register",
+                    new RegisterRequest
+                    {
+                        FirstName = firstName,
+                        LastName = lastName,
+                        Email = email,
+                        Phone = phone,
+                        Password = password,
+                        Address = address
+                    });
+
+            ApplyToken(response.Token);
+
+            return MapUser(response.User);
+        }
+
         public async Task<List<ApiProduct>> GetProductsAsync(int? categoryId = null)
         {
             string url = categoryId.HasValue
@@ -89,6 +135,17 @@ namespace TastyCoffee.Services
             return favorites
                 .Where(favorite => favorite.Product != null)
                 .Select(favorite => MapProduct(favorite.Product))
+                .ToList();
+        }
+
+        public async Task<List<int>> GetFavoriteProductIdsAsync(int userId)
+        {
+            List<FavoriteDto> favorites =
+                await GetAsync<List<FavoriteDto>>($"api/favorites?userId={userId}");
+
+            return favorites
+                .Select(favorite => favorite.ProductId)
+                .Distinct()
                 .ToList();
         }
 
@@ -170,13 +227,20 @@ namespace TastyCoffee.Services
             {
                 try
                 {
-                    using (HttpResponseMessage response =
-                        await _httpClient.GetAsync(CreateUri(baseAddress, url)))
+                    using (var request = new HttpRequestMessage(
+                        HttpMethod.Get,
+                        CreateUri(baseAddress, url)))
                     {
-                        response.EnsureSuccessStatusCode();
+                        ApplyAuthorizationHeader(request);
 
-                        string content = await response.Content.ReadAsStringAsync();
-                        return JsonConvert.DeserializeObject<T>(content);
+                        using (HttpResponseMessage response =
+                            await _httpClient.SendAsync(request))
+                        {
+                            response.EnsureSuccessStatusCode();
+
+                            string content = await response.Content.ReadAsStringAsync();
+                            return JsonConvert.DeserializeObject<T>(content);
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -193,6 +257,14 @@ namespace TastyCoffee.Services
             string url,
             object body)
         {
+            await SendAsync<object>(method, url, body);
+        }
+
+        private async Task<T> SendAsync<T>(
+            HttpMethod method,
+            string url,
+            object body)
+        {
             Exception lastException = null;
 
             foreach (Uri baseAddress in _baseAddresses)
@@ -203,6 +275,8 @@ namespace TastyCoffee.Services
                         method,
                         CreateUri(baseAddress, url)))
                     {
+                        ApplyAuthorizationHeader(request);
+
                         if (body != null)
                         {
                             string json = JsonConvert.SerializeObject(body);
@@ -214,7 +288,14 @@ namespace TastyCoffee.Services
                             await _httpClient.SendAsync(request))
                         {
                             response.EnsureSuccessStatusCode();
-                            return;
+
+                            if (typeof(T) == typeof(object))
+                                return default(T);
+
+                            string content =
+                                await response.Content.ReadAsStringAsync();
+
+                            return JsonConvert.DeserializeObject<T>(content);
                         }
                     }
                 }
@@ -227,9 +308,39 @@ namespace TastyCoffee.Services
             throw lastException ?? new InvalidOperationException("API request failed.");
         }
 
+        private void ApplyToken(string token)
+        {
+            _jwtToken = token;
+        }
+
+        private void ApplyAuthorizationHeader(HttpRequestMessage request)
+        {
+            if (string.IsNullOrWhiteSpace(_jwtToken))
+                return;
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", _jwtToken);
+        }
+
         private static Uri CreateUri(Uri baseAddress, string relativeUrl)
         {
             return new Uri(baseAddress, relativeUrl);
+        }
+
+        private static User MapUser(UserDto dto)
+        {
+            Enum.TryParse(dto.Role, out UserRole role);
+
+            return new User
+            {
+                Id = dto.Id,
+                FirstName = dto.FirstName ?? string.Empty,
+                LastName = dto.LastName ?? string.Empty,
+                Role = role,
+                Phone = dto.Phone ?? string.Empty,
+                Email = dto.Email ?? string.Empty,
+                Address = dto.Address ?? string.Empty
+            };
         }
 
         private static ApiProduct MapProduct(ProductDto dto)
@@ -322,6 +433,54 @@ namespace TastyCoffee.Services
             public string Name { get; set; }
         }
 
+        private class LoginRequest
+        {
+            public string Email { get; set; }
+
+            public string Password { get; set; }
+        }
+
+        private class RegisterRequest
+        {
+            public string FirstName { get; set; }
+
+            public string LastName { get; set; }
+
+            public string Email { get; set; }
+
+            public string Phone { get; set; }
+
+            public string Password { get; set; }
+
+            public string Address { get; set; }
+        }
+
+        private class AuthResponseDto
+        {
+            public UserDto User { get; set; }
+
+            public string Token { get; set; }
+
+            public DateTime ExpiresAt { get; set; }
+        }
+
+        private class UserDto
+        {
+            public int Id { get; set; }
+
+            public string FirstName { get; set; }
+
+            public string LastName { get; set; }
+
+            public string Role { get; set; }
+
+            public string Phone { get; set; }
+
+            public string Email { get; set; }
+
+            public string Address { get; set; }
+        }
+
         private class ProductDto
         {
             public int Id { get; set; }
@@ -369,6 +528,8 @@ namespace TastyCoffee.Services
 
         private class FavoriteDto
         {
+            public int ProductId { get; set; }
+
             public ProductDto Product { get; set; }
         }
 

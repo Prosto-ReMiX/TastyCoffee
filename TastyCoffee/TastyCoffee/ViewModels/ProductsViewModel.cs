@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using TastyCoffee.Models;
@@ -31,6 +32,8 @@ namespace TastyCoffee.ViewModels
             try
             {
                 var products = await App.Api.GetProductsAsync();
+                HashSet<int> favoriteProductIds =
+                    await GetApiFavoriteProductIdsAsync();
 
                 foreach (ApiProduct product in products)
                 {
@@ -50,9 +53,8 @@ namespace TastyCoffee.ViewModels
                         new ProductCardViewModel(
                             product.Product,
                             variant,
-                            image?.ImagePath ?? "coffee_beans.png");
-
-                    await productCard.LoadFavoriteStatusAsync();
+                            image?.ImagePath ?? "coffee_beans.png",
+                            favoriteProductIds.Contains(product.Product.Id));
 
                     Products.Add(productCard);
                 }
@@ -69,6 +71,8 @@ namespace TastyCoffee.ViewModels
         private async Task LoadProductsFromDatabaseAsync()
         {
             var products = await App.Database.GetProductsAsync();
+            HashSet<int> favoriteProductIds =
+                await GetDatabaseFavoriteProductIdsAsync();
 
             foreach (var product in products)
             {
@@ -89,12 +93,34 @@ namespace TastyCoffee.ViewModels
                     new ProductCardViewModel(
                         product,
                         variant,
-                        image?.ImagePath ?? "coffee_beans.png");
-
-                await productCard.LoadFavoriteStatusAsync();
+                        image?.ImagePath ?? "coffee_beans.png",
+                        favoriteProductIds.Contains(product.Id));
 
                 Products.Add(productCard);
             }
+        }
+
+        private async Task<HashSet<int>> GetApiFavoriteProductIdsAsync()
+        {
+            if (App.CurrentUser == null)
+                return new HashSet<int>();
+
+            List<int> productIds =
+                await App.Api.GetFavoriteProductIdsAsync(App.CurrentUser.Id);
+
+            return new HashSet<int>(productIds);
+        }
+
+        private async Task<HashSet<int>> GetDatabaseFavoriteProductIdsAsync()
+        {
+            if (App.CurrentUser == null)
+                return new HashSet<int>();
+
+            var favorites =
+                await App.Database.GetFavoritesAsync(App.CurrentUser.Id);
+
+            return new HashSet<int>(
+                favorites.Select(favorite => favorite.ProductId));
         }
     }
 }

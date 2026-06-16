@@ -144,6 +144,7 @@ public class TastyCoffeeDbContext : DbContext
             entity.Property(x => x.Email).HasMaxLength(255);
             entity.Property(x => x.Address).HasMaxLength(500);
             entity.Property(x => x.Password).HasMaxLength(255);
+            entity.HasIndex(x => x.Email).IsUnique();
         });
     }
 }

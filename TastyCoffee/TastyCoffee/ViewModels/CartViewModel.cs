@@ -25,7 +25,7 @@ namespace TastyCoffee.ViewModels
             }
         }
 
-        public string TotalPriceText => $"РС‚РѕРіРѕ: {TotalPrice} в‚Ѕ";
+        public string TotalPriceText => $"Итого: {TotalPrice:0.##} ₽";
 
         public async Task LoadCartAsync()
         {

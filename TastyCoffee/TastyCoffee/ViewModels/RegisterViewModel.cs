@@ -134,31 +134,9 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
-            bool exists =
-                await App.Database.UserExistsAsync(Email);
+            User user = await RegisterWithApiFallbackAsync();
 
-            if (exists)
-            {
-                await ShowError(
-                    "Пользователь уже существует");
-
-                return;
-            }
-
-            User user = new User
-            {
-                FirstName = FirstName,
-                LastName = LastName,
-                Email = Email,
-                Phone = Phone,
-                Password = PasswordService.HashPassword(Password),
-                Role = UserRole.User
-            };
-
-            bool result =
-                await App.Database.RegisterUserAsync(user);
-
-            if (!result)
+            if (user == null)
             {
                 await ShowError(
                     "Ошибка регистрации");
@@ -166,13 +144,52 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
+            App.CurrentUser = user;
+
             await Application.Current.MainPage.DisplayAlert(
                 "Успех",
                 "Регистрация выполнена",
                 "OK");
 
-            await Application.Current.MainPage.Navigation
-                .PopAsync();
+            Application.Current.MainPage =
+                new NavigationPage(
+                    new MainTabsPage());
+        }
+
+        private async Task<User> RegisterWithApiFallbackAsync()
+        {
+            try
+            {
+                return await App.Api.RegisterAsync(
+                    FirstName,
+                    LastName,
+                    Email,
+                    Phone,
+                    Password);
+            }
+            catch
+            {
+                bool exists =
+                    await App.Database.UserExistsAsync(Email);
+
+                if (exists)
+                    return null;
+
+                User user = new User
+                {
+                    FirstName = FirstName,
+                    LastName = LastName,
+                    Email = Email,
+                    Phone = Phone,
+                    Password = PasswordService.HashPassword(Password),
+                    Role = UserRole.User
+                };
+
+                bool result =
+                    await App.Database.RegisterUserAsync(user);
+
+                return result ? user : null;
+            }
         }
 
         private async Task ShowError(string message)

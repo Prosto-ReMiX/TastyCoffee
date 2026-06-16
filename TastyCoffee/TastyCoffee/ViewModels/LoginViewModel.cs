@@ -63,9 +63,7 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
-            User user = await App.Database.LoginAsync(
-                Email,
-                Password);
+            User user = await LoginWithApiFallbackAsync();
 
             if (user == null)
             {
@@ -82,6 +80,20 @@ namespace TastyCoffee.ViewModels
             Application.Current.MainPage =
                 new NavigationPage(
                     new MainTabsPage());
+        }
+
+        private async Task<User> LoginWithApiFallbackAsync()
+        {
+            try
+            {
+                return await App.Api.LoginAsync(Email, Password);
+            }
+            catch
+            {
+                return await App.Database.LoginAsync(
+                    Email,
+                    Password);
+            }
         }
     }
 }
