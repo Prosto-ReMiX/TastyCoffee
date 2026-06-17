@@ -3,10 +3,11 @@
     x:Class="TastyCoffee.Views.ProductsPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{StaticResource PageBackgroundColor}"
     xmlns:ContentView="clr-namespace:TastyCoffee.Views.Controls"
-    Title="Товары">
+    Title="Каталог">
 
-    <Grid Padding="15">
+    <Grid Padding="16">
         <Label
             FontAttributes="Bold"
             FontSize="20"
@@ -15,8 +16,53 @@
             Text="Нет подключения к интернету"
             VerticalOptions="Center" />
 
-        <StackLayout IsVisible="{Binding IsOnline}">
-            <SearchBar Placeholder="Поиск товара" />
+        <StackLayout
+            IsVisible="{Binding IsOnline}"
+            Spacing="14">
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="26"
+                Text="Каталог"
+                TextColor="Black" />
+
+            <CollectionView
+                HeightRequest="48"
+                ItemsSource="{Binding Categories}"
+                SelectionMode="None">
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout
+                        ItemSpacing="10"
+                        Orientation="Horizontal" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame
+                            Padding="18,10"
+                            BackgroundColor="{Binding BackgroundColor}"
+                            BorderColor="Black"
+                            CornerRadius="18"
+                            HasShadow="False">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                            </Frame.GestureRecognizers>
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                Text="{Binding Name}"
+                                TextColor="{Binding TextColor}"
+                                VerticalOptions="Center" />
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <SearchBar
+                BackgroundColor="White"
+                Placeholder="Поиск товара" />
+
             <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
 
                 <CollectionView.ItemsLayout>

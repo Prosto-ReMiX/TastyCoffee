@@ -13,53 +13,54 @@ namespace TastyCoffee.Views
         public MainTabsPage()
         {
             InitializeComponent();
+            NavigationPage.SetHasNavigationBar(this, false);
             _viewModel = new MainTabsViewModel();
             BindingContext = _viewModel;
 
-            //BarBackgroundColor = Color.White;
-            //BarTextColor = Color.Black;
-            //On<Android>()
-            //    .SetToolbarPlacement(ToolbarPlacement.Top);
+            BarBackgroundColor = Color.White;
+            BarTextColor = Color.Black;
+            On<Android>()
+                .SetToolbarPlacement(ToolbarPlacement.Bottom);
 
             InitializeTabs();
         }
 
         private void InitializeTabs()
         {
-            Children.Add(new ProductsPage
-            {
-                Title = "Товары",
-                IconImageSource = "coffee_beans.png"
-            });
-
-            Children.Add(new FavoritesPage
-            {
-                Title = "Избранное",
-                IconImageSource = "heart.png"
-            });
-
-            Children.Add(new CartPage
-            {
-                Title = "Корзина",
-                IconImageSource = "cart.png"
-            });
-
             if (_viewModel.IsGuest)
             {
                 Children.Add(new GuestPage
                 {
-                    Title = _viewModel.AccountTitle,
-                    IconImageSource = "enter.png"
+                    Title = string.Empty,
+                    IconImageSource = "home_tab.png"
                 });
             }
             else
             {
                 Children.Add(new ProfilePage
                 {
-                    Title = _viewModel.AccountTitle,
-                    IconImageSource = "account_icon.png"
+                    Title = string.Empty,
+                    IconImageSource = "home_tab.png"
                 });
             }
+
+            Children.Add(new ProductsPage
+            {
+                Title = string.Empty,
+                IconImageSource = "catalog_tab.png"
+            });
+
+            Children.Add(new FavoritesPage
+            {
+                Title = string.Empty,
+                IconImageSource = "heart.png"
+            });
+
+            Children.Add(new CartPage
+            {
+                Title = string.Empty,
+                IconImageSource = "cart_v2.png"
+            });
         }
     }
 }

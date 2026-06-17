@@ -3,5 +3,15 @@
     x:Class="TastyCoffee.Views.App"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-    <Application.Resources />
+    <Application.Resources>
+        <ResourceDictionary>
+            <Color x:Key="PageBackgroundColor">#ebebeb</Color>
+            <Color x:Key="PrimaryTextColor">#111111</Color>
+            <Color x:Key="MutedTextColor">#666666</Color>
+
+            <Style TargetType="ContentPage">
+                <Setter Property="BackgroundColor" Value="{StaticResource PageBackgroundColor}" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

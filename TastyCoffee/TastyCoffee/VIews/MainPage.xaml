@@ -3,7 +3,7 @@
     x:Class="TastyCoffee.Views.MainPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    BackgroundColor="White"
+    BackgroundColor="{StaticResource PageBackgroundColor}"
     NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Content>
@@ -12,11 +12,10 @@
             Spacing="25"
             VerticalOptions="Center">
 
-            <!--  Логотип  -->
             <Image
                 HeightRequest="120"
                 HorizontalOptions="Center"
-                Source="coffee_beans.png"
+                Source="home_tab.png"
                 WidthRequest="120" />
 
 

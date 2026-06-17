@@ -3,44 +3,54 @@
     x:Class="TastyCoffee.Views.GuestPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Аккаунт">
+    BackgroundColor="{StaticResource PageBackgroundColor}"
+    Title="Дом">
 
     <ScrollView>
-
         <StackLayout
-            Padding="30"
-            Spacing="20"
+            Padding="28,36"
+            Spacing="22"
             VerticalOptions="CenterAndExpand">
 
-            <Label
-                FontAttributes="Bold"
-                FontSize="28"
-                HorizontalOptions="Center"
-                Text="Гостевой режим" />
+            <Image
+                HeightRequest="96"
+                HorizontalOptions="Start"
+                Source="home_tab.png"
+                WidthRequest="96" />
 
-            <Label
-                FontSize="16"
-                HorizontalTextAlignment="Center"
-                Text="Для оформления заказов и доступа к личному кабинету необходимо выполнить вход." />
+            <StackLayout Spacing="8">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="30"
+                    Text="Дом"
+                    TextColor="Black" />
+
+                <Label
+                    FontSize="15"
+                    Text="Войдите или зарегистрируйтесь, чтобы открыть личный кабинет, заказы и профиль."
+                    TextColor="#666666" />
+            </StackLayout>
 
             <Button
                 BackgroundColor="Black"
                 Command="{Binding LoginCommand}"
-                CornerRadius="15"
+                CornerRadius="16"
+                FontAttributes="Bold"
+                HeightRequest="54"
                 Text="Авторизация"
                 TextColor="White" />
 
             <Button
                 BackgroundColor="White"
                 BorderColor="Black"
-                BorderWidth="2"
+                BorderWidth="1"
                 Command="{Binding RegisterCommand}"
-                CornerRadius="15"
+                CornerRadius="16"
+                FontAttributes="Bold"
+                HeightRequest="54"
                 Text="Регистрация"
                 TextColor="Black" />
 
         </StackLayout>
-
     </ScrollView>
-
 </ContentPage>

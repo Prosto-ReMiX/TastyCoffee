@@ -30,7 +30,11 @@ namespace TastyCoffee.Views
                 "http://10.0.2.2:5194/");
             Connectivity = new ConnectivityService();
 
-            MainPage = new NavigationPage(new MainPage());
+            MainPage = new NavigationPage(new MainTabsPage())
+            {
+                BarBackgroundColor = Color.White,
+                BarTextColor = Color.Black
+            };
         }
 
         protected override void OnStart()

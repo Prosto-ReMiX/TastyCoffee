@@ -141,8 +141,11 @@ namespace TastyCoffee.ViewModels
             App.CurrentUser = null;
 
             Application.Current.MainPage =
-                new NavigationPage(
-                    new MainPage());
+                new NavigationPage(new MainTabsPage())
+                {
+                    BarBackgroundColor = Color.White,
+                    BarTextColor = Color.Black
+                };
         }
     }
 }

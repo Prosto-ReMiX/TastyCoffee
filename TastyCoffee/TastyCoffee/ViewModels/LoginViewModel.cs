@@ -10,6 +10,7 @@ namespace TastyCoffee.ViewModels
     {
         private string _email;
         private string _password;
+        private bool _isPasswordHidden = true;
 
         public string Email
         {
@@ -31,13 +32,34 @@ namespace TastyCoffee.ViewModels
             }
         }
 
+        public bool IsPasswordHidden
+        {
+            get => _isPasswordHidden;
+            set
+            {
+                _isPasswordHidden = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(PasswordVisibilityIcon));
+            }
+        }
+
+        public string PasswordVisibilityIcon =>
+            IsPasswordHidden ? "eye_off.png" : "eye.png";
+
         public ICommand LoginCommand { get; }
+
+        public ICommand TogglePasswordVisibilityCommand { get; }
 
         public LoginViewModel()
         {
             LoginCommand = new Command(async () =>
             {
                 await LoginAsync();
+            });
+
+            TogglePasswordVisibilityCommand = new Command(() =>
+            {
+                IsPasswordHidden = !IsPasswordHidden;
             });
         }
 
@@ -102,8 +124,11 @@ namespace TastyCoffee.ViewModels
             App.CurrentUser = user;
 
             Application.Current.MainPage =
-                new NavigationPage(
-                    new MainTabsPage());
+                new NavigationPage(new MainTabsPage())
+                {
+                    BarBackgroundColor = Color.White,
+                    BarTextColor = Color.Black
+                };
         }
 
     }

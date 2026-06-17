@@ -80,8 +80,7 @@
                 Grid.Row="5"
                 Margin="12"
                 Padding="10,8"
-                BackgroundColor="White"
-                BorderColor="Black"
+                BackgroundColor="Black"
                 CornerRadius="8"
                 HasShadow="False">
 
@@ -97,11 +96,11 @@
                         FontAttributes="Bold"
                         FontSize="14"
                         Text="{Binding PriceText}"
-                        TextColor="Black"
+                        TextColor="White"
                         VerticalOptions="Center" />
                     <Image
                         HeightRequest="18"
-                        Source="cart_v2.png"
+                        Source="cart_white.png"
                         VerticalOptions="Center"
                         WidthRequest="18" />
                 </StackLayout>
