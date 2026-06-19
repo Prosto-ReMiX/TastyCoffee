@@ -156,14 +156,6 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
-            if (!await App.Connectivity.IsOnlineAsync())
-            {
-                await ShowError(
-                    "Нет подключения к интернету");
-
-                return;
-            }
-
             User user;
 
             try

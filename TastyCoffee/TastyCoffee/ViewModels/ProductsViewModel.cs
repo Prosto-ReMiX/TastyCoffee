@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -12,45 +13,65 @@ namespace TastyCoffee.ViewModels
 {
     public class ProductsViewModel : BaseViewModel
     {
+        private readonly int? _selectedCategoryId;
+
+        public string PageTitle { get; }
+
         public ObservableCollection<ProductCardViewModel> Products { get; }
             = new ObservableCollection<ProductCardViewModel>();
 
         public ObservableCollection<CategoryFilterViewModel> Categories { get; }
             = new ObservableCollection<CategoryFilterViewModel>();
 
-        private int? _selectedCategoryId;
-
         public ProductsViewModel()
         {
+            PageTitle = "Каталог";
+            EnsureCategoryButtons();
+        }
+
+        private ProductsViewModel(int? categoryId, string pageTitle)
+        {
+            _selectedCategoryId = categoryId;
+            PageTitle = pageTitle;
+        }
+
+        public static ProductsViewModel ForCategory(
+            int? categoryId,
+            string pageTitle)
+        {
+            return new ProductsViewModel(categoryId, pageTitle);
+        }
+
+        public async Task LoadCatalogAsync()
+        {
+            await ResolveCategoryIdsAsync();
         }
 
         public async Task LoadProductsAsync()
         {
             Products.Clear();
-
-            if (!await RefreshOnlineStatusAsync())
-                return;
+            IsOffline = false;
 
             try
             {
-                await LoadCategoriesAsync();
+                List<ApiProduct> products =
+                    await App.Api.GetProductsAsync(_selectedCategoryId);
 
-                var products = await App.Api.GetProductsAsync(_selectedCategoryId);
                 HashSet<int> favoriteProductIds =
                     await GetFavoriteProductIdsAsync();
 
-                foreach (ApiProduct product in products)
+                foreach (ApiProduct product in products ?? new List<ApiProduct>())
                 {
                     ProductVariant variant =
-                        product.Variants.FirstOrDefault();
+                        product?.Variants?.FirstOrDefault();
 
-                    if (variant == null)
+                    if (variant == null || product.Product == null)
                         continue;
 
                     ProductImageAsset image =
-                        product.Images.FirstOrDefault(i =>
+                        product.Images?.FirstOrDefault(i =>
                             i.PackageFormatId == variant.PackageFormatId) ??
-                        product.Images.FirstOrDefault(i =>
+                        product.Images?.FirstOrDefault(i =>
                             i.PackageFormatId == null);
 
                     Products.Add(
@@ -64,99 +85,129 @@ namespace TastyCoffee.ViewModels
             catch
             {
                 Products.Clear();
-                IsOffline = true;
             }
         }
 
-        private async Task LoadCategoriesAsync()
+        private void EnsureCategoryButtons()
         {
             if (Categories.Count > 0)
                 return;
 
-            var categories = await App.Api.GetCategoriesAsync();
+            Categories.Add(
+                CreateCategoryButton(
+                    "Кофе",
+                    "coffee_bean_icon",
+                    1,
+                    "кофе",
+                    "coffee"));
 
             Categories.Add(
-                new CategoryFilterViewModel(
-                    null,
-                    "Все",
-                    true,
-                    async category => await SelectCategoryAsync(category)));
+                CreateCategoryButton(
+                    "Чай",
+                    "tea_icon",
+                    2,
+                    "чай",
+                    "tea"));
 
-            foreach (Category category in categories)
+            Categories.Add(
+                CreateCategoryButton(
+                    "Аксессуары",
+                    "accessories_scale_icon",
+                    3,
+                    "аксесс",
+                    "accessor"));
+        }
+
+        private CategoryFilterViewModel CreateCategoryButton(
+            string displayName,
+            string icon,
+            int fallbackId,
+            params string[] aliases)
+        {
+            return new CategoryFilterViewModel(
+                fallbackId,
+                displayName,
+                icon,
+                aliases,
+                async item => await OpenCategoryPageAsync(item));
+        }
+
+        private async Task ResolveCategoryIdsAsync()
+        {
+            try
             {
-                Categories.Add(
-                    new CategoryFilterViewModel(
-                        category.Id,
-                        category.Name,
-                        false,
-                        async item => await SelectCategoryAsync(item)));
+                List<Category> categories =
+                    await App.Api.GetCategoriesAsync();
+
+                foreach (CategoryFilterViewModel button in Categories)
+                {
+                    Category category =
+                        categories.FirstOrDefault(item =>
+                            button.Aliases.Any(alias =>
+                                (item.Name ?? string.Empty)
+                                    .IndexOf(
+                                        alias,
+                                        StringComparison.OrdinalIgnoreCase) >= 0));
+
+                    if (category != null)
+                    {
+                        button.Id = category.Id;
+                    }
+                }
+            }
+            catch
+            {
             }
         }
 
-        private async Task SelectCategoryAsync(CategoryFilterViewModel category)
+        private async Task OpenCategoryPageAsync(CategoryFilterViewModel category)
         {
-            if (category.IsSelected)
-                return;
-
-            foreach (CategoryFilterViewModel item in Categories)
-            {
-                item.IsSelected = false;
-            }
-
-            category.IsSelected = true;
-            _selectedCategoryId = category.Id;
-
-            await LoadProductsAsync();
+            await Application.Current.MainPage.Navigation.PushAsync(
+                new CategoryProductsPage(category.Id, category.Name));
         }
 
         private async Task<HashSet<int>> GetFavoriteProductIdsAsync()
         {
-            List<int> productIds =
-                await App.Api.GetFavoriteProductIdsAsync(
-                    App.CurrentUser?.Id ?? 0);
+            try
+            {
+                List<int> productIds =
+                    await App.Api.GetFavoriteProductIdsAsync(
+                        App.CurrentUser?.Id ?? 0);
 
-            return new HashSet<int>(productIds);
+                return new HashSet<int>(productIds);
+            }
+            catch
+            {
+                return new HashSet<int>();
+            }
         }
     }
 
-    public class CategoryFilterViewModel : BaseViewModel
+    public class CategoryFilterViewModel
     {
-        private readonly System.Func<CategoryFilterViewModel, Task> _select;
-        private bool _isSelected;
+        private readonly Func<CategoryFilterViewModel, Task> _select;
 
-        public int? Id { get; }
+        public int? Id { get; set; }
 
         public string Name { get; }
 
-        public bool IsSelected
-        {
-            get => _isSelected;
-            set
-            {
-                _isSelected = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(BackgroundColor));
-                OnPropertyChanged(nameof(TextColor));
-            }
-        }
+        public string Icon { get; }
 
-        public Color BackgroundColor =>
-            IsSelected ? Color.Black : Color.White;
-
-        public Color TextColor =>
-            IsSelected ? Color.White : Color.Black;
+        public IReadOnlyList<string> Aliases { get; }
 
         public ICommand SelectCommand { get; }
 
         public CategoryFilterViewModel(
             int? id,
             string name,
-            bool isSelected,
-            System.Func<CategoryFilterViewModel, Task> select)
+            string icon,
+            IReadOnlyList<string> aliases,
+            Func<CategoryFilterViewModel, Task> select)
         {
             Id = id;
             Name = name;
-            _isSelected = isSelected;
+            Icon = icon;
+            Aliases = aliases;
             _select = select;
 
             SelectCommand =

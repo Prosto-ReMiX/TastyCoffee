@@ -15,9 +15,7 @@ namespace TastyCoffee.ViewModels
         public async Task LoadFavoritesAsync()
         {
             Products.Clear();
-
-            if (!await RefreshOnlineStatusAsync())
-                return;
+            IsOffline = false;
 
             try
             {
@@ -25,18 +23,18 @@ namespace TastyCoffee.ViewModels
                     await App.Api.GetFavoriteProductsAsync(
                         App.CurrentUser?.Id ?? 0);
 
-                foreach (ApiProduct product in products)
+                foreach (ApiProduct product in products ?? Enumerable.Empty<ApiProduct>())
                 {
                     ProductVariant variant =
-                        product.Variants.FirstOrDefault();
+                        product?.Variants?.FirstOrDefault();
 
-                    if (variant == null)
+                    if (variant == null || product.Product == null)
                         continue;
 
                     ProductImageAsset image =
-                        product.Images.FirstOrDefault(i =>
+                        product.Images?.FirstOrDefault(i =>
                             i.PackageFormatId == variant.PackageFormatId) ??
-                        product.Images.FirstOrDefault(i =>
+                        product.Images?.FirstOrDefault(i =>
                             i.PackageFormatId == null);
 
                     Products.Add(
@@ -51,7 +49,6 @@ namespace TastyCoffee.ViewModels
             catch
             {
                 Products.Clear();
-                IsOffline = true;
             }
         }
 

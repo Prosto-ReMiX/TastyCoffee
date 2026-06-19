@@ -113,38 +113,44 @@ namespace TastyCoffee.ViewModels
 
         private async Task AddToCart()
         {
-            if (!await App.Connectivity.IsOnlineAsync())
-                return;
+            try
+            {
+                await App.Api.AddToCartAsync(
+                    App.CurrentUser?.Id ?? 0,
+                    _variant.Id,
+                    1);
 
-            await App.Api.AddToCartAsync(
-                App.CurrentUser?.Id ?? 0,
-                _variant.Id,
-                1);
-
-            MessagingCenter.Send(this, "CartUpdated");
+                MessagingCenter.Send(this, "CartUpdated");
+            }
+            catch
+            {
+            }
         }
 
         private async Task ToggleFavorite()
         {
-            if (!await App.Connectivity.IsOnlineAsync())
-                return;
-
-            if (IsFavorite)
+            try
             {
-                await App.Api.RemoveFavoriteAsync(
-                    App.CurrentUser?.Id ?? 0,
-                    ProductId);
+                if (IsFavorite)
+                {
+                    await App.Api.RemoveFavoriteAsync(
+                        App.CurrentUser?.Id ?? 0,
+                        ProductId);
 
-                IsFavorite = false;
-                _removedFromFavorites?.Invoke(this);
+                    IsFavorite = false;
+                    _removedFromFavorites?.Invoke(this);
+                }
+                else
+                {
+                    await App.Api.AddFavoriteAsync(
+                        App.CurrentUser?.Id ?? 0,
+                        ProductId);
+
+                    IsFavorite = true;
+                }
             }
-            else
+            catch
             {
-                await App.Api.AddFavoriteAsync(
-                    App.CurrentUser?.Id ?? 0,
-                    ProductId);
-
-                IsFavorite = true;
             }
         }
 

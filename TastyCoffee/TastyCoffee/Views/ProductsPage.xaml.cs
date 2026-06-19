@@ -21,7 +21,7 @@ namespace TastyCoffee.Views
         {
             base.OnAppearing();
 
-            await _viewModel.LoadProductsAsync();
+            await _viewModel.LoadCatalogAsync();
         }
     }
 }

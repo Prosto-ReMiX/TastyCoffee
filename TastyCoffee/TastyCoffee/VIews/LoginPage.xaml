@@ -1,20 +1,23 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TastyCoffee.Views.LoginPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:controls="clr-namespace:TastyCoffee.Views.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{StaticResource PageBackgroundColor}">
 
     <ScrollView>
         <StackLayout
-            Padding="28,36"
+            Padding="28,28"
             Spacing="18"
-            VerticalOptions="CenterAndExpand">
+            VerticalOptions="Start">
 
             <Label
                 FontAttributes="Bold"
                 FontSize="30"
-                Text="Авторизация"
-                TextColor="Black" />
+                HorizontalOptions="Center"
+                Text="Вход"
+                TextColor="#666666" />
 
             <StackLayout Spacing="8">
                 <Label
@@ -27,7 +30,7 @@
                     BackgroundColor="White"
                     CornerRadius="14"
                     HasShadow="False">
-                    <Entry
+                    <controls:BorderlessEntry
                         BackgroundColor="Transparent"
                         Keyboard="Email"
                         Placeholder="Введите email"
@@ -51,7 +54,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="36" />
                         </Grid.ColumnDefinitions>
-                        <Entry
+                        <controls:BorderlessEntry
                             BackgroundColor="Transparent"
                             IsPassword="{Binding IsPasswordHidden}"
                             Placeholder="Введите пароль"

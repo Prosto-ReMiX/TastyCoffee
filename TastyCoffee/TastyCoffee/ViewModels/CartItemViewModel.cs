@@ -97,25 +97,33 @@ namespace TastyCoffee.ViewModels
 
         private static async Task<bool> RemoveFromCartAsync(int cartItemId)
         {
-            if (!await App.Connectivity.IsOnlineAsync())
+            try
+            {
+                await App.Api.RemoveFromCartAsync(cartItemId);
+                return true;
+            }
+            catch
+            {
                 return false;
-
-            await App.Api.RemoveFromCartAsync(cartItemId);
-            return true;
+            }
         }
 
         private static async Task<bool> UpdateCartItemQuantityAsync(
             int cartItemId,
             int quantity)
         {
-            if (!await App.Connectivity.IsOnlineAsync())
+            try
+            {
+                await App.Api.UpdateCartItemQuantityAsync(
+                    cartItemId,
+                    quantity);
+
+                return true;
+            }
+            catch
+            {
                 return false;
-
-            await App.Api.UpdateCartItemQuantityAsync(
-                cartItemId,
-                quantity);
-
-            return true;
+            }
         }
     }
 }

@@ -29,12 +29,7 @@ namespace TastyCoffee.ViewModels
         public async Task LoadCartAsync()
         {
             Items.Clear();
-
-            if (!await RefreshOnlineStatusAsync())
-            {
-                TotalPrice = 0;
-                return;
-            }
+            IsOffline = false;
 
             try
             {
@@ -62,7 +57,6 @@ namespace TastyCoffee.ViewModels
             {
                 Items.Clear();
                 TotalPrice = 0;
-                IsOffline = true;
             }
         }
 

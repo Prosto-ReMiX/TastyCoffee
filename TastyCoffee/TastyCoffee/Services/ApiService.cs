@@ -404,13 +404,13 @@ namespace TastyCoffee.Services
             var product = new Product
             {
                 Id = dto.Id,
-                Name = dto.Name,
-                Characteristics = dto.Characteristics,
+                Name = dto.Name ?? string.Empty,
+                Characteristics = dto.Characteristics ?? string.Empty,
                 CategoryId = dto.CategoryId
             };
 
             List<ProductVariant> variants =
-                dto.Variants.Select(variant => new ProductVariant
+                (dto.Variants ?? new List<VariantDto>()).Select(variant => new ProductVariant
                 {
                     Id = variant.Id,
                     ProductId = dto.Id,
@@ -423,12 +423,12 @@ namespace TastyCoffee.Services
                 }).ToList();
 
             List<ProductImageAsset> images =
-                dto.Images.Select(image => new ProductImageAsset
+                (dto.Images ?? new List<ImageDto>()).Select(image => new ProductImageAsset
                 {
                     Id = image.Id,
                     ProductId = dto.Id,
                     PackageFormatId = image.PackageFormatId,
-                    ImagePath = image.ImagePath,
+                    ImagePath = NormalizeImagePath(image.ImagePath),
                     ImageType = (ImageType)image.ImageType
                 }).ToList();
 
@@ -471,7 +471,7 @@ namespace TastyCoffee.Services
             var image = new ProductImageAsset
             {
                 ProductId = dto.ProductId ?? 0,
-                ImagePath = dto.ImagePath ?? "coffee_beans.png"
+                ImagePath = NormalizeImagePath(dto.ImagePath)
             };
 
             return new ApiCartItem
@@ -481,6 +481,31 @@ namespace TastyCoffee.Services
                 Variant = variant,
                 Image = image
             };
+        }
+
+        private static string NormalizeImagePath(string imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath))
+                return "coffee_beans.png";
+
+            string normalized = imagePath
+                .Trim()
+                .Replace("\\", "/");
+
+            int separatorIndex = normalized.LastIndexOf('/');
+
+            if (separatorIndex >= 0 && separatorIndex < normalized.Length - 1)
+                normalized = normalized.Substring(separatorIndex + 1);
+
+            if (normalized.StartsWith("@drawable/", StringComparison.OrdinalIgnoreCase))
+                normalized = normalized.Substring("@drawable/".Length);
+
+            if (normalized.StartsWith("drawable/", StringComparison.OrdinalIgnoreCase))
+                normalized = normalized.Substring("drawable/".Length);
+
+            return string.IsNullOrWhiteSpace(normalized)
+                ? "coffee_beans.png"
+                : normalized;
         }
 
         private class CategoryDto

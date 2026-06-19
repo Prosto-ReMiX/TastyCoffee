@@ -15,28 +15,40 @@
             Text="Нет подключения к интернету"
             VerticalOptions="Center" />
 
-        <StackLayout IsVisible="{Binding IsOnline}">
-        <Label
-            FontAttributes="Bold"
-            FontSize="28"
-            HorizontalOptions="Center"
-            Text="Избранное" />
+        <Grid
+            IsVisible="{Binding IsOnline}"
+            RowSpacing="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
-            <CollectionView.ItemsLayout>
-                <GridItemsLayout Orientation="Vertical" Span="2" />
-            </CollectionView.ItemsLayout>
+            <Label
+                Grid.Row="0"
+                FontAttributes="Bold"
+                FontSize="28"
+                HorizontalOptions="Center"
+                Text="Избранное" />
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <controls:ProductCardView />
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+            <CollectionView
+                Grid.Row="1"
+                ItemSizingStrategy="MeasureAllItems"
+                ItemsSource="{Binding Products}"
+                SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="2" />
+                </CollectionView.ItemsLayout>
 
-            <CollectionView.EmptyView>
-                <Label HorizontalOptions="Center" Text="Нет избранных товаров" />
-            </CollectionView.EmptyView>
-        </CollectionView>
-        </StackLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <controls:ProductCardView />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <Label HorizontalOptions="Center" Text="Нет избранных товаров" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Grid>
     </Grid>
 </ContentPage>

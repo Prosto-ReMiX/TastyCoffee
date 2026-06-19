@@ -1,45 +1,49 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TastyCoffee.Views.RegisterPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:controls="clr-namespace:TastyCoffee.Views.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{StaticResource PageBackgroundColor}">
 
     <ScrollView>
         <StackLayout
-            Padding="28,36"
-            Spacing="16">
+            Padding="28,28"
+            Spacing="16"
+            VerticalOptions="Start">
 
             <Label
                 FontAttributes="Bold"
                 FontSize="30"
+                HorizontalOptions="Center"
                 Text="Регистрация"
-                TextColor="Black" />
+                TextColor="#666666" />
 
             <StackLayout Spacing="8">
                 <Label FontAttributes="Bold" FontSize="14" Text="Имя" TextColor="Black" />
                 <Frame Padding="16,4" BackgroundColor="White" CornerRadius="14" HasShadow="False">
-                    <Entry BackgroundColor="Transparent" Placeholder="Введите имя" Text="{Binding FirstName}" />
+                    <controls:BorderlessEntry BackgroundColor="Transparent" Placeholder="Введите имя" Text="{Binding FirstName}" />
                 </Frame>
             </StackLayout>
 
             <StackLayout Spacing="8">
                 <Label FontAttributes="Bold" FontSize="14" Text="Фамилия" TextColor="Black" />
                 <Frame Padding="16,4" BackgroundColor="White" CornerRadius="14" HasShadow="False">
-                    <Entry BackgroundColor="Transparent" Placeholder="Введите фамилию" Text="{Binding LastName}" />
+                    <controls:BorderlessEntry BackgroundColor="Transparent" Placeholder="Введите фамилию" Text="{Binding LastName}" />
                 </Frame>
             </StackLayout>
 
             <StackLayout Spacing="8">
                 <Label FontAttributes="Bold" FontSize="14" Text="Email" TextColor="Black" />
                 <Frame Padding="16,4" BackgroundColor="White" CornerRadius="14" HasShadow="False">
-                    <Entry BackgroundColor="Transparent" Keyboard="Email" Placeholder="Введите email" Text="{Binding Email}" />
+                    <controls:BorderlessEntry BackgroundColor="Transparent" Keyboard="Email" Placeholder="Введите email" Text="{Binding Email}" />
                 </Frame>
             </StackLayout>
 
             <StackLayout Spacing="8">
                 <Label FontAttributes="Bold" FontSize="14" Text="Телефон" TextColor="Black" />
                 <Frame Padding="16,4" BackgroundColor="White" CornerRadius="14" HasShadow="False">
-                    <Entry BackgroundColor="Transparent" Keyboard="Telephone" Placeholder="Введите телефон" Text="{Binding Phone}" />
+                    <controls:BorderlessEntry BackgroundColor="Transparent" Keyboard="Telephone" Placeholder="Введите телефон" Text="{Binding Phone}" />
                 </Frame>
             </StackLayout>
 
@@ -51,7 +55,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="36" />
                         </Grid.ColumnDefinitions>
-                        <Entry
+                        <controls:BorderlessEntry
                             BackgroundColor="Transparent"
                             IsPassword="{Binding IsPasswordHidden}"
                             Placeholder="Введите пароль"
@@ -74,7 +78,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="36" />
                         </Grid.ColumnDefinitions>
-                        <Entry
+                        <controls:BorderlessEntry
                             BackgroundColor="Transparent"
                             IsPassword="{Binding IsPasswordHidden}"
                             Placeholder="Повторите пароль"

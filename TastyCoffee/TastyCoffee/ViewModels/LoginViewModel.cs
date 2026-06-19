@@ -85,16 +85,6 @@ namespace TastyCoffee.ViewModels
                 return;
             }
 
-            if (!await App.Connectivity.IsOnlineAsync())
-            {
-                await Application.Current.MainPage.DisplayAlert(
-                    "Ошибка",
-                    "Нет подключения к интернету",
-                    "OK");
-
-                return;
-            }
-
             User user;
 
             try

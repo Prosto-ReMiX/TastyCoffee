@@ -22,16 +22,6 @@ namespace TastyCoffee.ViewModels
 
         public bool IsOnline => !IsOffline;
 
-        protected async System.Threading.Tasks.Task<bool> RefreshOnlineStatusAsync()
-        {
-            bool isOnline =
-                await Views.App.Connectivity.IsOnlineAsync();
-
-            IsOffline = !isOnline;
-
-            return isOnline;
-        }
-
         protected void OnPropertyChanged(
             [CallerMemberName] string propertyName = "")
         {

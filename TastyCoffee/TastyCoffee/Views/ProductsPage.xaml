@@ -1,81 +1,54 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TastyCoffee.Views.ProductsPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     BackgroundColor="{StaticResource PageBackgroundColor}"
-    xmlns:ContentView="clr-namespace:TastyCoffee.Views.Controls"
     Title="Каталог">
 
     <Grid Padding="16">
-        <Label
-            FontAttributes="Bold"
-            FontSize="20"
-            HorizontalOptions="Center"
-            IsVisible="{Binding IsOffline}"
-            Text="Нет подключения к интернету"
-            VerticalOptions="Center" />
-
-        <StackLayout
-            IsVisible="{Binding IsOnline}"
-            Spacing="14">
+        <Grid RowSpacing="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
             <Label
+                Grid.Row="0"
                 FontAttributes="Bold"
                 FontSize="26"
-                Text="Каталог"
+                HorizontalOptions="Center"
+                Text="{Binding PageTitle}"
                 TextColor="Black" />
 
-            <CollectionView
-                HeightRequest="48"
-                ItemsSource="{Binding Categories}"
-                SelectionMode="None">
+            <Frame
+                Grid.Row="1"
+                Padding="12"
+                BackgroundColor="White"
+                CornerRadius="16"
+                HasShadow="False">
 
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout
-                        ItemSpacing="10"
-                        Orientation="Horizontal" />
-                </CollectionView.ItemsLayout>
-
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Frame
-                            Padding="18,10"
-                            BackgroundColor="{Binding BackgroundColor}"
-                            BorderColor="Black"
-                            CornerRadius="18"
-                            HasShadow="False">
-                            <Frame.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelectCommand}" />
-                            </Frame.GestureRecognizers>
-                            <Label
+                <StackLayout
+                    BindableLayout.ItemsSource="{Binding Categories}"
+                    Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Button
+                                BackgroundColor="{StaticResource PageBackgroundColor}"
+                                Command="{Binding SelectCommand}"
+                                ContentLayout="Left,12"
+                                CornerRadius="16"
                                 FontAttributes="Bold"
                                 FontSize="14"
+                                HeightRequest="48"
+                                ImageSource="{Binding Icon}"
                                 Text="{Binding Name}"
-                                TextColor="{Binding TextColor}"
-                                VerticalOptions="Center" />
-                        </Frame>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <SearchBar
-                BackgroundColor="White"
-                Placeholder="Поиск товара" />
-
-            <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
-
-                <CollectionView.ItemsLayout>
-                    <GridItemsLayout Orientation="Vertical" Span="2" />
-                </CollectionView.ItemsLayout>
-
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <ContentView:ProductCardView />
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-
-            </CollectionView>
-        </StackLayout>
+                                TextColor="Black" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </StackLayout>
+            </Frame>
+        </Grid>
     </Grid>
 </ContentPage>

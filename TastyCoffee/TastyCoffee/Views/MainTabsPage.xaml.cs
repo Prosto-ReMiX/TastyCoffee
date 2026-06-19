@@ -19,8 +19,11 @@ namespace TastyCoffee.Views
 
             BarBackgroundColor = Color.White;
             BarTextColor = Color.Black;
+            SelectedTabColor = Color.Black;
+            UnselectedTabColor = Color.FromHex("#777777");
             On<Android>()
                 .SetToolbarPlacement(ToolbarPlacement.Bottom);
+                
 
             InitializeTabs();
         }
