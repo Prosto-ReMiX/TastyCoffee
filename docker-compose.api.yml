@@ -1,0 +1,20 @@
+services:
+  tastycoffee-api:
+    build:
+      context: .
+      dockerfile: TastyCoffeeApi/Dockerfile
+    container_name: tastycoffee-api
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      UseHttpsRedirection: "false"
+      ConnectionStrings__TastyCoffeeDatabase: "Server=host.docker.internal;Port=3306;Database=tastycoffee;User=tastycoffee_user;Password=-37fjT@uds3N;"
+      Jwt__Issuer: TastyCoffeeApi
+      Jwt__Audience: TastyCoffeeClient
+      Jwt__Key: TastyCoffee_+Tdhsj&8oUi493JuyU_843-dUie3@fhjUd4Iyd
+      Jwt__ExpiresMinutes: "120"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

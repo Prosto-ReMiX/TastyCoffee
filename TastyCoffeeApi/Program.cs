@@ -88,7 +88,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-if (!app.Environment.IsDevelopment())
+if (builder.Configuration.GetValue("UseHttpsRedirection", false))
 {
     app.UseHttpsRedirection();
 }

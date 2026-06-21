@@ -25,9 +25,7 @@ namespace TastyCoffee.Views
         {
             InitializeComponent();
 
-            Api = new ApiService(
-                "http://localhost:5194/",
-                "http://10.0.2.2:5194/");
+            Api = new ApiService(ApiConfiguration.BaseUrls);
             Connectivity = new ConnectivityService();
 
             MainPage = new NavigationPage(new MainTabsPage())

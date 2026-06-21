@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+TestResults/
+TastyCoffee/
+TastyCoffeeApiTest/
+TastyCoffeeTests/
+*.user
+*.suo
+*.slnLaunch.user
