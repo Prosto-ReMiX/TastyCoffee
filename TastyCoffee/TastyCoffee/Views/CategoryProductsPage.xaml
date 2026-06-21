@@ -43,11 +43,19 @@
                 </CollectionView.ItemTemplate>
 
                 <CollectionView.EmptyView>
+                    <Grid>
+                        <ActivityIndicator
+                            HorizontalOptions="Center"
+                            IsRunning="{Binding IsLoading}"
+                            IsVisible="{Binding IsLoading}"
+                            VerticalOptions="Center" />
                     <Label
                         HorizontalOptions="Center"
+                        IsVisible="{Binding IsEmptyStateVisible}"
                         Text="Товары не найдены"
                         TextColor="Black"
                         VerticalOptions="Center" />
+                    </Grid>
                 </CollectionView.EmptyView>
             </CollectionView>
         </Grid>

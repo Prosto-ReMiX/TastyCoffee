@@ -14,6 +14,7 @@ namespace TastyCoffee.ViewModels
     public class ProductsViewModel : BaseViewModel
     {
         private readonly int? _selectedCategoryId;
+        private bool _isEmptyStateVisible;
 
         public string PageTitle { get; }
 
@@ -22,6 +23,16 @@ namespace TastyCoffee.ViewModels
 
         public ObservableCollection<CategoryFilterViewModel> Categories { get; }
             = new ObservableCollection<CategoryFilterViewModel>();
+
+        public bool IsEmptyStateVisible
+        {
+            get => _isEmptyStateVisible;
+            private set
+            {
+                _isEmptyStateVisible = value;
+                OnPropertyChanged();
+            }
+        }
 
         public ProductsViewModel()
         {
@@ -49,6 +60,8 @@ namespace TastyCoffee.ViewModels
 
         public async Task LoadProductsAsync()
         {
+            IsLoading = true;
+            IsEmptyStateVisible = false;
             Products.Clear();
             IsOffline = false;
 
@@ -85,6 +98,11 @@ namespace TastyCoffee.ViewModels
             catch
             {
                 Products.Clear();
+            }
+            finally
+            {
+                IsLoading = false;
+                IsEmptyStateVisible = Products.Count == 0;
             }
         }
 

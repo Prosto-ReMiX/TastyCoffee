@@ -46,7 +46,19 @@
                 </CollectionView.ItemTemplate>
 
                 <CollectionView.EmptyView>
-                    <Label HorizontalOptions="Center" Text="Нет избранных товаров" />
+                    <Grid>
+                        <ActivityIndicator
+                            HorizontalOptions="Center"
+                            IsRunning="{Binding IsLoading}"
+                            IsVisible="{Binding IsLoading}"
+                            VerticalOptions="Center" />
+
+                        <Label
+                            HorizontalOptions="Center"
+                            IsVisible="{Binding IsEmptyStateVisible}"
+                            Text="Нет избранных товаров"
+                            VerticalOptions="Center" />
+                    </Grid>
                 </CollectionView.EmptyView>
             </CollectionView>
         </Grid>

@@ -8,10 +8,21 @@ namespace TastyCoffee.ViewModels
 {
     public class CartViewModel : BaseViewModel
     {
+        private bool _isEmptyStateVisible;
         private decimal _totalPrice;
 
         public ObservableCollection<CartItemViewModel> Items { get; }
             = new ObservableCollection<CartItemViewModel>();
+
+        public bool IsEmptyStateVisible
+        {
+            get => _isEmptyStateVisible;
+            private set
+            {
+                _isEmptyStateVisible = value;
+                OnPropertyChanged();
+            }
+        }
 
         public decimal TotalPrice
         {
@@ -28,6 +39,8 @@ namespace TastyCoffee.ViewModels
 
         public async Task LoadCartAsync()
         {
+            IsLoading = true;
+            IsEmptyStateVisible = false;
             Items.Clear();
             IsOffline = false;
 
@@ -58,11 +71,17 @@ namespace TastyCoffee.ViewModels
                 Items.Clear();
                 TotalPrice = 0;
             }
+            finally
+            {
+                IsLoading = false;
+                IsEmptyStateVisible = Items.Count == 0;
+            }
         }
 
         private void RemoveItem(CartItemViewModel item)
         {
             Items.Remove(item);
+            IsEmptyStateVisible = Items.Count == 0;
             RecalculateTotal();
         }
 

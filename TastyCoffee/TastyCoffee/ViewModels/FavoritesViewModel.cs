@@ -9,11 +9,25 @@ namespace TastyCoffee.ViewModels
 {
     public class FavoritesViewModel : BaseViewModel
     {
+        private bool _isEmptyStateVisible;
+
         public ObservableCollection<ProductCardViewModel> Products { get; }
             = new ObservableCollection<ProductCardViewModel>();
 
+        public bool IsEmptyStateVisible
+        {
+            get => _isEmptyStateVisible;
+            private set
+            {
+                _isEmptyStateVisible = value;
+                OnPropertyChanged();
+            }
+        }
+
         public async Task LoadFavoritesAsync()
         {
+            IsLoading = true;
+            IsEmptyStateVisible = false;
             Products.Clear();
             IsOffline = false;
 
@@ -50,11 +64,17 @@ namespace TastyCoffee.ViewModels
             {
                 Products.Clear();
             }
+            finally
+            {
+                IsLoading = false;
+                IsEmptyStateVisible = Products.Count == 0;
+            }
         }
 
         private void RemoveProduct(ProductCardViewModel product)
         {
             Products.Remove(product);
+            IsEmptyStateVisible = Products.Count == 0;
         }
     }
 }
