@@ -53,6 +53,32 @@ namespace TastyCoffee.Services
             return false;
         }
 
+        public async Task<string> CheckApiAsync()
+        {
+            var builder = new StringBuilder();
+            string[] endpoints =
+            {
+                "api/Health",
+                "api/Categories",
+                "api/Products?categoryId=1"
+            };
+
+            foreach (Uri baseAddress in _baseAddresses)
+            {
+                builder.AppendLine(baseAddress.ToString());
+
+                foreach (string endpoint in endpoints)
+                {
+                    builder.AppendLine(
+                        await CheckApiEndpointAsync(baseAddress, endpoint));
+                }
+
+                builder.AppendLine();
+            }
+
+            return builder.ToString().TrimEnd();
+        }
+
         public async Task<List<Category>> GetCategoriesAsync()
         {
             List<CategoryDto> categories =
@@ -272,6 +298,57 @@ namespace TastyCoffee.Services
             }
 
             throw lastException ?? new InvalidOperationException("API request failed.");
+        }
+
+        private async Task<string> CheckApiEndpointAsync(
+            Uri baseAddress,
+            string relativeUrl)
+        {
+            Uri requestUri = CreateUri(baseAddress, relativeUrl);
+            DateTime startedAt = DateTime.UtcNow;
+
+            try
+            {
+                using (var request = new HttpRequestMessage(
+                    HttpMethod.Get,
+                    requestUri))
+                using (HttpResponseMessage response =
+                    await _httpClient.SendAsync(request))
+                {
+                    string content =
+                        await response.Content.ReadAsStringAsync();
+
+                    return FormatApiCheckResult(
+                        relativeUrl,
+                        $"{(int)response.StatusCode} {response.ReasonPhrase}",
+                        content.Length,
+                        startedAt);
+                }
+            }
+            catch (Exception ex)
+            {
+                return FormatApiCheckResult(
+                    relativeUrl,
+                    $"{ex.GetType().Name}: {ex.Message}",
+                    null,
+                    startedAt);
+            }
+        }
+
+        private static string FormatApiCheckResult(
+            string relativeUrl,
+            string status,
+            int? contentLength,
+            DateTime startedAt)
+        {
+            int elapsedMs =
+                (int)(DateTime.UtcNow - startedAt).TotalMilliseconds;
+
+            string sizeText = contentLength.HasValue
+                ? $", {contentLength.Value} chars"
+                : string.Empty;
+
+            return $"{relativeUrl}: {status}, {elapsedMs} ms{sizeText}";
         }
 
         private async Task SendAsync(

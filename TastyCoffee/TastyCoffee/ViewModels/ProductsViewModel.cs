@@ -14,8 +14,19 @@ namespace TastyCoffee.ViewModels
     public class ProductsViewModel : BaseViewModel
     {
         private readonly int? _selectedCategoryId;
+        private string _apiDiagnosticsText;
 
         public string PageTitle { get; }
+
+        public string ApiDiagnosticsText
+        {
+            get => _apiDiagnosticsText;
+            private set
+            {
+                _apiDiagnosticsText = value;
+                OnPropertyChanged();
+            }
+        }
 
         public ObservableCollection<ProductCardViewModel> Products { get; }
             = new ObservableCollection<ProductCardViewModel>();
@@ -23,16 +34,22 @@ namespace TastyCoffee.ViewModels
         public ObservableCollection<CategoryFilterViewModel> Categories { get; }
             = new ObservableCollection<CategoryFilterViewModel>();
 
+        public ICommand CheckApiCommand { get; }
+
         public ProductsViewModel()
         {
             PageTitle = "Каталог";
             EnsureCategoryButtons();
+            CheckApiCommand =
+                new Command(async () => await CheckApiAsync());
         }
 
         private ProductsViewModel(int? categoryId, string pageTitle)
         {
             _selectedCategoryId = categoryId;
             PageTitle = pageTitle;
+            CheckApiCommand =
+                new Command(async () => await CheckApiAsync());
         }
 
         public static ProductsViewModel ForCategory(
@@ -164,6 +181,21 @@ namespace TastyCoffee.ViewModels
         {
             await Application.Current.MainPage.Navigation.PushAsync(
                 new CategoryProductsPage(category.Id, category.Name));
+        }
+
+        private async Task CheckApiAsync()
+        {
+            ApiDiagnosticsText = "Проверка API...";
+
+            try
+            {
+                ApiDiagnosticsText = await App.Api.CheckApiAsync();
+            }
+            catch (Exception ex)
+            {
+                ApiDiagnosticsText =
+                    $"{ex.GetType().Name}: {ex.Message}";
+            }
         }
 
         private async Task<HashSet<int>> GetFavoriteProductIdsAsync()

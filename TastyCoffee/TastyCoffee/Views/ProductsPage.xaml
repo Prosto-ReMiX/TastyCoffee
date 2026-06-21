@@ -49,6 +49,28 @@
                     </BindableLayout.ItemTemplate>
                 </StackLayout>
             </Frame>
+
+            <StackLayout
+                Grid.Row="2"
+                Spacing="10">
+                <Button
+                    BackgroundColor="White"
+                    Command="{Binding CheckApiCommand}"
+                    CornerRadius="16"
+                    FontAttributes="Bold"
+                    FontSize="14"
+                    HeightRequest="48"
+                    Text="Проверить API"
+                    TextColor="Black" />
+
+                <ScrollView>
+                    <Label
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding ApiDiagnosticsText}"
+                        TextColor="Black" />
+                </ScrollView>
+            </StackLayout>
         </Grid>
     </Grid>
 </ContentPage>
