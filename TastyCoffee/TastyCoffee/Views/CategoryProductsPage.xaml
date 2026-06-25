@@ -3,23 +3,57 @@
     x:Class="TastyCoffee.Views.CategoryProductsPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:ContentView="clr-namespace:TastyCoffee.Views.Controls"
+    xmlns:controls="clr-namespace:TastyCoffee.Views.Controls"
     BackgroundColor="{StaticResource PageBackgroundColor}">
 
     <Grid Padding="16">
-        <Grid RowSpacing="14">
+        <Frame
+            Padding="24"
+            BackgroundColor="White"
+            CornerRadius="18"
+            HasShadow="False"
+            IsVisible="{Binding IsOffline}"
+            VerticalOptions="Center">
+            <StackLayout Spacing="16">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="22"
+                    HorizontalTextAlignment="Center"
+                    Text="Нет интернета"
+                    TextColor="Black" />
+                <Button
+                    BackgroundColor="Black"
+                    Command="{Binding RefreshCommand}"
+                    CornerRadius="14"
+                    FontAttributes="Bold"
+                    HeightRequest="52"
+                    Text="Обновить"
+                    TextColor="White" />
+            </StackLayout>
+        </Frame>
+
+        <Grid
+            IsVisible="{Binding IsOnline}"
+            RowSpacing="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Label
+            <Frame
                 Grid.Row="0"
-                FontAttributes="Bold"
-                FontSize="26"
-                HorizontalOptions="Center"
-                Text="{Binding PageTitle}"
-                TextColor="Black" />
+                Margin="0,0,0,8"
+                Padding="16,4"
+                BackgroundColor="White"
+                CornerRadius="16"
+                HasShadow="False"
+                HeightRequest="56">
+                <Entry
+                    BackgroundColor="Transparent"
+                    Placeholder="Поиск"
+                    PlaceholderColor="#777777"
+                    Text="{Binding SearchText}" />
+            </Frame>
 
             <CollectionView
                 Grid.Row="1"
@@ -30,15 +64,14 @@
 
                 <CollectionView.ItemsLayout>
                     <GridItemsLayout
-                        HorizontalItemSpacing="8"
                         Orientation="Vertical"
-                        Span="2"
-                        VerticalItemSpacing="8" />
+                        Span="1"
+                        VerticalItemSpacing="0" />
                 </CollectionView.ItemsLayout>
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <ContentView:ProductCardView />
+                        <controls:ProductCardView />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
 
@@ -49,12 +82,12 @@
                             IsRunning="{Binding IsLoading}"
                             IsVisible="{Binding IsLoading}"
                             VerticalOptions="Center" />
-                    <Label
-                        HorizontalOptions="Center"
-                        IsVisible="{Binding IsEmptyStateVisible}"
-                        Text="Товары не найдены"
-                        TextColor="Black"
-                        VerticalOptions="Center" />
+                        <Label
+                            HorizontalOptions="Center"
+                            IsVisible="{Binding IsEmptyStateVisible}"
+                            Text="Товары не найдены"
+                            TextColor="Black"
+                            VerticalOptions="Center" />
                     </Grid>
                 </CollectionView.EmptyView>
             </CollectionView>

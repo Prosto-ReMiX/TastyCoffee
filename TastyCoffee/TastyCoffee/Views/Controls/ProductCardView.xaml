@@ -1,108 +1,98 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
 <ContentView
     x:Class="TastyCoffee.Views.Controls.ProductCardView"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Frame
-        Margin="8"
-        Padding="0"
+        Margin="8,10"
+        Padding="18"
         BackgroundColor="White"
-        CornerRadius="12"
-        HasShadow="True">
+        CornerRadius="20"
+        HasShadow="False">
 
-        <Grid RowSpacing="0">
-
+        <Grid RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="150" />
+                <RowDefinition Height="170" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Label
-                Grid.Row="0"
-                Margin="12,12,44,0"
-                FontSize="12"
-                IsVisible="{Binding IsCoffeeDetailsVisible}"
-                Text="{Binding PreparationText}"
-                TextColor="Gray" />
+            <Grid Grid.Row="0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="46" />
+                </Grid.ColumnDefinitions>
 
-            <ImageButton
-                Grid.Row="0"
-                Margin="10"
-                Padding="0"
-                BackgroundColor="Transparent"
-                Command="{Binding ToggleFavoriteCommand}"
-                HeightRequest="24"
-                HorizontalOptions="End"
-                Opacity="{Binding FavoriteIconOpacity}"
-                Source="heart.png"
-                VerticalOptions="Start"
-                WidthRequest="24" />
+                <StackLayout Spacing="4">
+                    <Label
+                        FontSize="14"
+                        IsVisible="{Binding IsCoffeeDetailsVisible}"
+                        Text="{Binding PreparationText}"
+                        TextColor="#777777" />
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="21"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding Name}"
+                        TextColor="Black" />
+                    <Label
+                        FontSize="15"
+                        IsVisible="{Binding IsCoffeeDetailsVisible}"
+                        Text="{Binding ProcessingText}"
+                        TextColor="#777777" />
+                </StackLayout>
 
-            <Label
-                Grid.Row="1"
-                Margin="12,4,12,0"
-                FontAttributes="Bold"
-                FontSize="16"
-                LineBreakMode="TailTruncation"
-                Text="{Binding Name}"
-                TextColor="Black" />
-
-            <Label
-                Grid.Row="2"
-                Margin="12,4,12,8"
-                FontSize="12"
-                IsVisible="{Binding IsCoffeeDetailsVisible}"
-                LineBreakMode="TailTruncation"
-                Text="{Binding ProcessingText}"
-                TextColor="Gray" />
+                <ImageButton
+                    Grid.Column="1"
+                    Padding="10"
+                    BackgroundColor="#F4F4F6"
+                    Command="{Binding ToggleFavoriteCommand}"
+                    CornerRadius="12"
+                    HeightRequest="46"
+                    Opacity="{Binding FavoriteIconOpacity}"
+                    Source="heart"
+                    VerticalOptions="Start"
+                    WidthRequest="46" />
+            </Grid>
 
             <Image
-                Grid.Row="3"
-                Aspect="AspectFill"
+                Grid.Row="1"
+                Aspect="AspectFit"
                 Source="{Binding ImagePath}" />
 
             <Label
-                Grid.Row="4"
-                Margin="12,10,12,0"
-                FontSize="12"
-                LineBreakMode="TailTruncation"
+                Grid.Row="2"
+                FontSize="15"
+                LineBreakMode="WordWrap"
                 MaxLines="2"
                 Text="{Binding Description}"
-                TextColor="Gray" />
+                TextColor="Black" />
 
             <Frame
-                Grid.Row="5"
-                Margin="12"
-                Padding="10,8"
+                Grid.Row="3"
+                Padding="18,12"
                 BackgroundColor="Black"
-                CornerRadius="8"
-                HasShadow="False">
-
+                CornerRadius="12"
+                HasShadow="False"
+                HorizontalOptions="Start">
                 <Frame.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding AddToCartCommand}" />
                 </Frame.GestureRecognizers>
 
-                <StackLayout
-                    HorizontalOptions="Center"
-                    Orientation="Horizontal"
-                    Spacing="8">
+                <StackLayout Orientation="Horizontal" Spacing="10">
                     <Label
                         FontAttributes="Bold"
-                        FontSize="14"
+                        FontSize="18"
                         Text="{Binding PriceText}"
                         TextColor="White"
-                        VerticalOptions="Center" />
+                        VerticalTextAlignment="Center" />
                     <Image
-                        HeightRequest="18"
+                        HeightRequest="20"
                         Source="cart_white.png"
                         VerticalOptions="Center"
-                        WidthRequest="18" />
+                        WidthRequest="20" />
                 </StackLayout>
             </Frame>
         </Grid>

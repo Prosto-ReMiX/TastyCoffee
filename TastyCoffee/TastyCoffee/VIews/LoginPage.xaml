@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TastyCoffee.Views.LoginPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
@@ -8,76 +8,79 @@
 
     <ScrollView>
         <StackLayout
-            Padding="28,28"
-            Spacing="18"
-            VerticalOptions="Start">
+            Padding="24,40,24,40"
+            Spacing="22">
 
             <Label
                 FontAttributes="Bold"
-                FontSize="30"
-                HorizontalOptions="Center"
-                Text="Вход"
-                TextColor="#666666" />
+                FontSize="24"
+                HorizontalTextAlignment="Center"
+                Text="ВХОД"
+                TextColor="Black" />
 
-            <StackLayout Spacing="8">
-                <Label
-                    FontAttributes="Bold"
-                    FontSize="14"
-                    Text="Email"
-                    TextColor="Black" />
-                <Frame
-                    Padding="16,4"
-                    BackgroundColor="White"
-                    CornerRadius="14"
-                    HasShadow="False">
+            <Frame
+                Padding="18,6"
+                BackgroundColor="White"
+                CornerRadius="16"
+                HasShadow="False"
+                HeightRequest="64">
+                <controls:BorderlessEntry
+                    BackgroundColor="Transparent"
+                    FontSize="18"
+                    Keyboard="Email"
+                    Placeholder="Электронная почта"
+                    PlaceholderColor="#8A8A8A"
+                    Text="{Binding Email}" />
+            </Frame>
+
+            <Frame
+                Padding="18,6"
+                BackgroundColor="White"
+                CornerRadius="16"
+                HasShadow="False"
+                HeightRequest="64">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="42" />
+                    </Grid.ColumnDefinitions>
+
                     <controls:BorderlessEntry
                         BackgroundColor="Transparent"
-                        Keyboard="Email"
-                        Placeholder="Введите email"
-                        Text="{Binding Email}" />
-                </Frame>
-            </StackLayout>
+                        FontSize="18"
+                        IsPassword="{Binding IsPasswordHidden}"
+                        Placeholder="Пароль"
+                        PlaceholderColor="#8A8A8A"
+                        Text="{Binding Password}" />
 
-            <StackLayout Spacing="8">
-                <Label
-                    FontAttributes="Bold"
-                    FontSize="14"
-                    Text="Пароль"
-                    TextColor="Black" />
-                <Frame
-                    Padding="16,4"
-                    BackgroundColor="White"
-                    CornerRadius="14"
-                    HasShadow="False">
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="36" />
-                        </Grid.ColumnDefinitions>
-                        <controls:BorderlessEntry
-                            BackgroundColor="Transparent"
-                            IsPassword="{Binding IsPasswordHidden}"
-                            Placeholder="Введите пароль"
-                            Text="{Binding Password}" />
-                        <ImageButton
-                            Grid.Column="1"
-                            Padding="7"
-                            BackgroundColor="Transparent"
-                            Command="{Binding TogglePasswordVisibilityCommand}"
-                            Source="{Binding PasswordVisibilityIcon}" />
-                    </Grid>
-                </Frame>
-            </StackLayout>
+                    <ImageButton
+                        Grid.Column="1"
+                        Padding="8"
+                        BackgroundColor="Transparent"
+                        Command="{Binding TogglePasswordVisibilityCommand}"
+                        Source="{Binding PasswordVisibilityIcon}" />
+                </Grid>
+            </Frame>
 
             <Button
-                Margin="0,8,0,0"
                 BackgroundColor="Black"
                 Command="{Binding LoginCommand}"
                 CornerRadius="16"
                 FontAttributes="Bold"
-                HeightRequest="54"
-                Text="Войти"
+                FontSize="18"
+                HeightRequest="64"
+                Text="ВОЙТИ"
                 TextColor="White" />
+
+            <Button
+                BackgroundColor="White"
+                Command="{Binding RegisterCommand}"
+                CornerRadius="16"
+                FontAttributes="Bold"
+                FontSize="17"
+                HeightRequest="64"
+                Text="РЕГИСТРАЦИЯ"
+                TextColor="Black" />
         </StackLayout>
     </ScrollView>
 </ContentPage>

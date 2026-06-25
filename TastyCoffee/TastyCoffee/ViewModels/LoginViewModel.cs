@@ -48,6 +48,8 @@ namespace TastyCoffee.ViewModels
 
         public ICommand LoginCommand { get; }
 
+        public ICommand RegisterCommand { get; }
+
         public ICommand TogglePasswordVisibilityCommand { get; }
 
         public LoginViewModel()
@@ -55,6 +57,12 @@ namespace TastyCoffee.ViewModels
             LoginCommand = new Command(async () =>
             {
                 await LoginAsync();
+            });
+
+            RegisterCommand = new Command(async () =>
+            {
+                await Application.Current.MainPage.Navigation
+                    .PushAsync(new RegisterPage());
             });
 
             TogglePasswordVisibilityCommand = new Command(() =>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TastyCoffee.Views.ProfileEditPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{StaticResource PageBackgroundColor}"
+    Title="Мои данные">
+
+    <ScrollView>
+        <StackLayout Padding="24" Spacing="14">
+            <Entry Placeholder="Имя" Text="{Binding FirstName}" />
+            <Entry Placeholder="Фамилия" Text="{Binding LastName}" />
+            <Entry Keyboard="Email" Placeholder="Почта" Text="{Binding Email}" />
+            <Entry Keyboard="Telephone" Placeholder="Телефон" Text="{Binding Phone}" />
+            <Entry Placeholder="Адрес" Text="{Binding Address}" />
+
+            <Button
+                BackgroundColor="Black"
+                Command="{Binding SaveCommand}"
+                CornerRadius="14"
+                FontAttributes="Bold"
+                HeightRequest="52"
+                Text="СОХРАНИТЬ"
+                TextColor="White" />
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

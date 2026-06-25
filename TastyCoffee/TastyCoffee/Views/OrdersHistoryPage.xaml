@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TastyCoffee.Views.OrdersHistoryPage"
+    xmlns="http://xamarin.com/schemas/2014/forms"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{StaticResource PageBackgroundColor}"
+    Title="Заказы">
+
+    <Grid Padding="24">
+        <Label
+            FontAttributes="Bold"
+            FontSize="18"
+            HorizontalTextAlignment="Center"
+            Text="История заказов пуста"
+            TextColor="Black"
+            VerticalTextAlignment="Center" />
+    </Grid>
+</ContentPage>

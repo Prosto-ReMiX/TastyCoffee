@@ -13,7 +13,6 @@ namespace TastyCoffee.ViewModels
     {
         private readonly ProductVariant _variant;
         private readonly Action<ProductCardViewModel> _removedFromFavorites;
-
         private bool _isFavorite;
 
         public int ProductId => _variant.ProductId;
@@ -50,8 +49,6 @@ namespace TastyCoffee.ViewModels
         public ICommand AddToCartCommand { get; }
 
         public ICommand ToggleFavoriteCommand { get; }
-
-        public ICommand OpenProductCommand { get; }
 
         public ProductCardViewModel(
             Product product,
@@ -90,7 +87,6 @@ namespace TastyCoffee.ViewModels
 
             PreparationText = MapPreparationText(roasting);
             ProcessingText = processing;
-
             IsFavorite = isFavorite ?? false;
 
             AddToCartCommand =
@@ -98,9 +94,6 @@ namespace TastyCoffee.ViewModels
 
             ToggleFavoriteCommand =
                 new Command(async () => await ToggleFavorite());
-
-            //OpenProductCommand =
-            //    new Command(async () => await OpenProduct());
         }
 
         public async Task LoadFavoriteStatusAsync()
@@ -214,24 +207,24 @@ namespace TastyCoffee.ViewModels
 
             string normalized = roasting.Trim().ToLowerInvariant();
 
-            if (normalized.Contains("свет"))
-                return "Для фильтра";
+            if (normalized.Contains("свет") ||
+                normalized.Contains("light") ||
+                normalized.Contains("СЃРІРµС‚"))
+                return "для фильтра";
 
-            if (normalized.Contains("сред"))
-                return "Для эспрессо";
+            if (normalized.Contains("сред") ||
+                normalized.Contains("medium") ||
+                normalized.Contains("СЃСЂРµРґ"))
+                return "для эспрессо";
 
             if (normalized.Contains("тем") ||
-                normalized.Contains("тём"))
-                return "Под молоко";
+                normalized.Contains("тём") ||
+                normalized.Contains("dark") ||
+                normalized.Contains("С‚РµРј") ||
+                normalized.Contains("С‚С‘Рј"))
+                return "под молоко";
 
             return string.Empty;
         }
-
-        //private async Task OpenProduct()
-        //{
-        //    await Application.Current.MainPage.Navigation
-        //        .PushAsync(
-        //            new ProductPage(ProductId));
-        //}
     }
 }

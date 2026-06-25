@@ -3,119 +3,162 @@
     x:Class="TastyCoffee.Views.GuestPage"
     xmlns="http://xamarin.com/schemas/2014/forms"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Дом"
-    BackgroundColor="{StaticResource PageBackgroundColor}">
+    BackgroundColor="{StaticResource PageBackgroundColor}"
+    Title="Дом">
 
-    <Grid Padding="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
+    <Grid>
         <Frame
-            Grid.Row="0"
-            Margin="0,24,0,28"
-            Padding="22"
+            Margin="24"
+            Padding="24"
             BackgroundColor="White"
             CornerRadius="18"
             HasShadow="False"
-            VerticalOptions="Start">
-
-            <StackLayout Spacing="18">
+            HorizontalOptions="Fill"
+            IsVisible="{Binding IsOffline}"
+            VerticalOptions="Center">
+            <StackLayout Spacing="16">
                 <Label
-                    FontSize="20"
-                    LineBreakMode="WordWrap"
-                    TextColor="Black">
+                    FontAttributes="Bold"
+                    FontSize="22"
+                    HorizontalTextAlignment="Center"
+                    Text="Нет интернета"
+                    TextColor="Black" />
+                <Button
+                    BackgroundColor="Black"
+                    Command="{Binding RefreshCommand}"
+                    CornerRadius="14"
+                    FontAttributes="Bold"
+                    HeightRequest="52"
+                    Text="Обновить"
+                    TextColor="White" />
+            </StackLayout>
+        </Frame>
+
+        <ActivityIndicator
+            HorizontalOptions="Center"
+            IsRunning="{Binding IsLoading}"
+            IsVisible="{Binding IsLoading}"
+            VerticalOptions="Center" />
+
+        <ScrollView IsVisible="{Binding IsOnline}">
+            <StackLayout Padding="24" Spacing="24">
+                <Frame
+                    Padding="22"
+                    BackgroundColor="White"
+                    CornerRadius="18"
+                    HasShadow="False"
+                    IsVisible="{Binding IsAuthBlockVisible}">
+
+                    <StackLayout Spacing="18">
+                        <Label
+                            FontSize="20"
+                            LineBreakMode="WordWrap"
+                            TextColor="Black">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span FontAttributes="Bold" FontSize="20" Text="ВОЙДИТЕ" />
+                                    <Span Text=" ИЛИ " />
+                                    <Span FontAttributes="Bold" FontSize="20" Text="ЗАРЕГИСТРИРУЙТЕСЬ" />
+                                    <Span Text=" ЧТОБЫ ПОЛУЧИТЬ СКИДКУ" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <Button
+                            BackgroundColor="Black"
+                            Command="{Binding LoginCommand}"
+                            CornerRadius="14"
+                            FontAttributes="Bold"
+                            HeightRequest="52"
+                            Text="Вход"
+                            TextColor="White" />
+
+                        <Button
+                            BackgroundColor="{StaticResource PageBackgroundColor}"
+                            BorderWidth="0"
+                            Command="{Binding RegisterCommand}"
+                            CornerRadius="14"
+                            FontAttributes="Bold"
+                            HeightRequest="52"
+                            Text="Регистрация"
+                            TextColor="Black" />
+                    </StackLayout>
+                </Frame>
+
+                <Label FontSize="22" TextColor="Black">
                     <Label.FormattedText>
                         <FormattedString>
-                            <Span
-                                FontAttributes="Bold"
-                                FontSize="20"
-                                Text="ВОЙДИТЕ" />
-                            <Span Text=" ИЛИ " />
-                            <Span
-                                FontAttributes="Bold"
-                                FontSize="20"
-                                Text="ЗАРЕГИСТРИРУЙТЕСЬ" />
-                            <Span Text=" ЧТОБЫ ПОЛУЧИТЬ СКИДОК" />
+                            <Span FontAttributes="Bold" FontSize="22" Text="СОРТА НЕДЕЛИ" />
+                            <Span Text=" СО СКИДКОЙ" />
                         </FormattedString>
                     </Label.FormattedText>
                 </Label>
 
-                <Button
-                    BackgroundColor="Black"
-                    Command="{Binding LoginCommand}"
-                    CornerRadius="14"
-                    FontAttributes="Bold"
-                    HeightRequest="52"
-                    Text="Вход"
-                    TextColor="White">
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroup Name="CommonStates">
-                            <VisualState Name="Normal">
-                                <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="Black" />
-                                    <Setter Property="Scale" Value="1" />
-                                </VisualState.Setters>
-                            </VisualState>
-                            <VisualState Name="Pressed">
-                                <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="#2B2B2B" />
-                                    <Setter Property="Scale" Value="0.97" />
-                                </VisualState.Setters>
-                            </VisualState>
-                        </VisualStateGroup>
-                    </VisualStateManager.VisualStateGroups>
-                </Button>
+                <CollectionView
+                    HeightRequest="250"
+                    ItemsSource="{Binding DiscountCoffees}"
+                    SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout
+                            ItemSpacing="14"
+                            Orientation="Horizontal" />
+                    </CollectionView.ItemsLayout>
 
-                <Button
-                    BackgroundColor="{StaticResource PageBackgroundColor}"
-                    BorderWidth="0"
-                    Command="{Binding RegisterCommand}"
-                    CornerRadius="14"
-                    FontAttributes="Bold"
-                    HeightRequest="52"
-                    Text="Регистрация"
-                    TextColor="Black">
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroup Name="CommonStates">
-                            <VisualState Name="Normal">
-                                <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="{StaticResource PageBackgroundColor}" />
-                                    <Setter Property="Scale" Value="1" />
-                                </VisualState.Setters>
-                            </VisualState>
-                            <VisualState Name="Pressed">
-                                <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="White" />
-                                    <Setter Property="Scale" Value="0.97" />
-                                </VisualState.Setters>
-                            </VisualState>
-                        </VisualStateGroup>
-                    </VisualStateManager.VisualStateGroups>
-                </Button>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame
+                                Padding="14"
+                                BackgroundColor="White"
+                                CornerRadius="18"
+                                HasShadow="False"
+                                WidthRequest="210">
+                                <Grid RowSpacing="8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="115" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackLayout Grid.Row="0" Spacing="4">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="17"
+                                            LineBreakMode="WordWrap"
+                                            Text="{Binding Name}"
+                                            TextColor="Black" />
+                                        <Label
+                                            FontSize="14"
+                                            Text="{Binding Processing}"
+                                            TextColor="#777777" />
+                                    </StackLayout>
+
+                                    <Image
+                                        Grid.Row="1"
+                                        Aspect="AspectFit"
+                                        Source="{Binding ImagePath}" />
+
+                                    <StackLayout
+                                        Grid.Row="2"
+                                        Orientation="Horizontal"
+                                        Spacing="10">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="18"
+                                            Text="{Binding DiscountPrice}"
+                                            TextColor="Black" />
+                                        <Label
+                                            FontSize="15"
+                                            Text="{Binding OldPrice}"
+                                            TextColor="#777777"
+                                            TextDecorations="Strikethrough"
+                                            VerticalTextAlignment="Center" />
+                                    </StackLayout>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
             </StackLayout>
-        </Frame>
-
-        <Label
-            Grid.Row="1"
-            FontSize="22"
-            TextColor="Black">
-            <Label.FormattedText>
-                <FormattedString>
-                    <Span
-                        FontAttributes="Bold"
-                        FontSize="22"
-                        Text="СОРТА НЕДЕЛИ" />
-                    <Span Text=" СО СКИДКОЙ" />
-                </FormattedString>
-            </Label.FormattedText>
-        </Label>
-
-        <CollectionView
-            Grid.Row="2"
-            Margin="0,16,0,0"
-            SelectionMode="None" />
+        </ScrollView>
     </Grid>
 </ContentPage>

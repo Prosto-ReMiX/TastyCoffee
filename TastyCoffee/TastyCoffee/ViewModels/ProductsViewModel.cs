@@ -14,7 +14,10 @@ namespace TastyCoffee.ViewModels
     public class ProductsViewModel : BaseViewModel
     {
         private readonly int? _selectedCategoryId;
+        private readonly List<ProductCardViewModel> _allProducts =
+            new List<ProductCardViewModel>();
         private bool _isEmptyStateVisible;
+        private string _searchText;
 
         public string PageTitle { get; }
 
@@ -23,6 +26,21 @@ namespace TastyCoffee.ViewModels
 
         public ObservableCollection<CategoryFilterViewModel> Categories { get; }
             = new ObservableCollection<CategoryFilterViewModel>();
+
+        public ICommand BackCommand { get; }
+
+        public ICommand RefreshCommand { get; }
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                _searchText = value;
+                OnPropertyChanged();
+                ApplySearch();
+            }
+        }
 
         public bool IsEmptyStateVisible
         {
@@ -35,15 +53,29 @@ namespace TastyCoffee.ViewModels
         }
 
         public ProductsViewModel()
+            : this(null, string.Empty)
         {
-            PageTitle = "Каталог";
-            EnsureCategoryButtons();
         }
 
         private ProductsViewModel(int? categoryId, string pageTitle)
         {
             _selectedCategoryId = categoryId;
-            PageTitle = pageTitle;
+            PageTitle = pageTitle ?? string.Empty;
+
+            BackCommand =
+                new Command(async () =>
+                    await Application.Current.MainPage.Navigation.PopAsync());
+
+            RefreshCommand =
+                new Command(async () =>
+                {
+                    if (_selectedCategoryId.HasValue)
+                        await LoadProductsAsync();
+                    else
+                        await LoadCatalogAsync();
+                });
+
+            EnsureCategoryButtons();
         }
 
         public static ProductsViewModel ForCategory(
@@ -55,7 +87,21 @@ namespace TastyCoffee.ViewModels
 
         public async Task LoadCatalogAsync()
         {
-            await ResolveCategoryIdsAsync();
+            IsLoading = true;
+            IsOffline = false;
+
+            try
+            {
+                await ResolveCategoryIdsAsync();
+            }
+            catch
+            {
+                IsOffline = true;
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
 
         public async Task LoadProductsAsync()
@@ -63,6 +109,7 @@ namespace TastyCoffee.ViewModels
             IsLoading = true;
             IsEmptyStateVisible = false;
             Products.Clear();
+            _allProducts.Clear();
             IsOffline = false;
 
             try
@@ -87,23 +134,57 @@ namespace TastyCoffee.ViewModels
                         product.Images?.FirstOrDefault(i =>
                             i.PackageFormatId == null);
 
-                    Products.Add(
+                    _allProducts.Add(
                         new ProductCardViewModel(
                             product.Product,
                             variant,
                             image?.ImagePath ?? "coffee_beans.png",
                             favoriteProductIds.Contains(product.Product.Id)));
                 }
+
             }
             catch
             {
                 Products.Clear();
+                IsOffline = true;
             }
             finally
             {
                 IsLoading = false;
-                IsEmptyStateVisible = Products.Count == 0;
+                ApplySearch();
+                IsEmptyStateVisible = !IsOffline && Products.Count == 0;
             }
+        }
+
+        private void ApplySearch()
+        {
+            if (IsOffline)
+                return;
+
+            string query = SearchText?.Trim();
+            IEnumerable<ProductCardViewModel> filtered = _allProducts;
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                filtered = _allProducts.Where(product =>
+                    Contains(product.Name, query) ||
+                    Contains(product.Description, query) ||
+                    Contains(product.PreparationText, query) ||
+                    Contains(product.ProcessingText, query));
+            }
+
+            Products.Clear();
+
+            foreach (ProductCardViewModel product in filtered)
+                Products.Add(product);
+
+            IsEmptyStateVisible = Products.Count == 0;
+        }
+
+        private static bool Contains(string source, string query)
+        {
+            return !string.IsNullOrWhiteSpace(source) &&
+                source.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void EnsureCategoryButtons()
@@ -111,29 +192,26 @@ namespace TastyCoffee.ViewModels
             if (Categories.Count > 0)
                 return;
 
-            Categories.Add(
-                CreateCategoryButton(
-                    "Кофе",
-                    "coffee_bean_icon",
-                    1,
-                    "кофе",
-                    "coffee"));
+            Categories.Add(CreateCategoryButton(
+                "КОФЕ",
+                "coffee_bean_icon",
+                1,
+                "кофе",
+                "coffee"));
 
-            Categories.Add(
-                CreateCategoryButton(
-                    "Чай",
-                    "tea_icon",
-                    2,
-                    "чай",
-                    "tea"));
+            Categories.Add(CreateCategoryButton(
+                "ЧАЙ",
+                "tea_icon",
+                2,
+                "чай",
+                "tea"));
 
-            Categories.Add(
-                CreateCategoryButton(
-                    "Аксессуары",
-                    "accessories_scale_icon",
-                    3,
-                    "аксесс",
-                    "accessor"));
+            Categories.Add(CreateCategoryButton(
+                "АКСЕССУАРЫ",
+                "accessories_scale_icon",
+                3,
+                "аксесс",
+                "accessor"));
         }
 
         private CategoryFilterViewModel CreateCategoryButton(
@@ -175,6 +253,7 @@ namespace TastyCoffee.ViewModels
             }
             catch
             {
+                IsOffline = true;
             }
         }
 

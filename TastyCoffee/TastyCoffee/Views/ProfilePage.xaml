@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TastyCoffee.Views.ProfilePage"
     xmlns="http://xamarin.com/schemas/2014/forms"
@@ -7,78 +7,90 @@
     Title="Аккаунт">
 
     <ScrollView>
-
-        <StackLayout Padding="20" Spacing="15">
-
-            <Image
-                HeightRequest="120"
-                HorizontalOptions="Center"
-                Source="account_icon.png"
-                WidthRequest="120" />
-
+        <StackLayout Padding="24,34,24,36" Spacing="22">
             <Label
                 FontAttributes="Bold"
-                FontSize="28"
-                HorizontalOptions="Center"
-                Text="Личный кабинет"
+                FontSize="24"
+                HorizontalTextAlignment="Center"
+                Text="{Binding FullName}"
                 TextColor="Black" />
 
             <Frame
-                Padding="15"
-                BorderColor="Black"
-                CornerRadius="10">
+                Padding="0"
+                BackgroundColor="White"
+                CornerRadius="18"
+                HasShadow="False">
+                <StackLayout Spacing="0">
+                    <Grid Padding="26,20" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label FontSize="22" Text="⌕" TextColor="Black" />
+                        <Label
+                            Grid.Column="1"
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            Text="МОИ ДАННЫЕ"
+                            TextColor="Black" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EditProfileCommand}" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
 
-                <StackLayout Spacing="10">
+                    <BoxView HeightRequest="1" Color="#EFEFEF" />
 
-                    <Label FontAttributes="Bold" Text="Имя" />
+                    <Grid Padding="26,20" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label FontSize="24" Text="▣" TextColor="Black" />
+                        <Label
+                            Grid.Column="1"
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            Text="{Binding OrdersText}"
+                            TextColor="Black" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenOrdersCommand}" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
 
-                    <Label Text="{Binding FirstName}" />
+                    <BoxView HeightRequest="1" Color="#EFEFEF" />
 
-                    <Label FontAttributes="Bold" Text="Фамилия" />
-
-                    <Label Text="{Binding LastName}" />
-
-                    <Label FontAttributes="Bold" Text="Email" />
-
-                    <Label Text="{Binding Email}" />
-
-                    <Label FontAttributes="Bold" Text="Телефон" />
-
-                    <Label Text="{Binding Phone}" />
-
-                    <Label FontAttributes="Bold" Text="Адрес" />
-
-                    <Label Text="{Binding Address}" />
-
+                    <Grid Padding="26,20" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label FontSize="24" Text="%" TextColor="Black" />
+                        <Label
+                            Grid.Column="1"
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            Text="МОИ СКИДКИ"
+                            TextColor="Black" />
+                        <Frame
+                            Grid.Column="2"
+                            Padding="8,2"
+                            BackgroundColor="#D8F1EA"
+                            CornerRadius="8"
+                            HasShadow="False">
+                            <Label Text="{Binding DiscountText}" TextColor="Black" />
+                        </Frame>
+                    </Grid>
                 </StackLayout>
-
             </Frame>
 
             <Button
-                BackgroundColor="Black"
-                Command="{Binding EditProfileCommand}"
-                CornerRadius="10"
-                Text="Редактировать профиль"
-                TextColor="White" />
-
-            <Button
-                BackgroundColor="Black"
-                Command="{Binding OpenOrdersCommand}"
-                CornerRadius="10"
-                Text="История заказов"
-                TextColor="White" />
-
-            <Button
-                BackgroundColor="White"
-                BorderColor="Black"
-                BorderWidth="2"
+                BackgroundColor="Transparent"
                 Command="{Binding LogoutCommand}"
-                CornerRadius="10"
-                Text="Выйти"
-                TextColor="Black" />
-
+                FontAttributes="Bold"
+                FontSize="18"
+                Text="ВЫЙТИ"
+                TextColor="#D83A3A" />
         </StackLayout>
-
     </ScrollView>
-
 </ContentPage>

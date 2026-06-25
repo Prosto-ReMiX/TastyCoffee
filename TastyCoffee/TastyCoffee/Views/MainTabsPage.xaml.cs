@@ -30,22 +30,11 @@ namespace TastyCoffee.Views
 
         private void InitializeTabs()
         {
-            if (_viewModel.IsGuest)
+            Children.Add(new GuestPage
             {
-                Children.Add(new GuestPage
-                {
-                    Title = string.Empty,
-                    IconImageSource = "home_tab.png"
-                });
-            }
-            else
-            {
-                Children.Add(new ProfilePage
-                {
-                    Title = string.Empty,
-                    IconImageSource = "home_tab.png"
-                });
-            }
+                Title = string.Empty,
+                IconImageSource = "home_tab.png"
+            });
 
             Children.Add(new ProductsPage
             {
@@ -56,7 +45,7 @@ namespace TastyCoffee.Views
             Children.Add(new FavoritesPage
             {
                 Title = string.Empty,
-                IconImageSource = "heart.png"
+                IconImageSource = "heart"
             });
 
             Children.Add(new CartPage
@@ -64,6 +53,23 @@ namespace TastyCoffee.Views
                 Title = string.Empty,
                 IconImageSource = "cart_v2.png"
             });
+
+            if (_viewModel.IsGuest)
+            {
+                Children.Add(new LoginPage
+                {
+                    Title = string.Empty,
+                    IconImageSource = "enter.png"
+                });
+            }
+            else
+            {
+                Children.Add(new ProfilePage
+                {
+                    Title = string.Empty,
+                    IconImageSource = "account_icon.png"
+                });
+            }
         }
     }
 }

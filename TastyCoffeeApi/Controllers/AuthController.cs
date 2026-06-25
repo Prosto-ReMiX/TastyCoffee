@@ -59,7 +59,7 @@ public class AuthController : ControllerBase
         await _dbContext.SaveChangesAsync();
         await ConvertGuestSessionAsync(user.Id);
 
-        return Ok(CreateAuthResponse(user));
+        return Ok(await CreateAuthResponseAsync(user));
     }
 
     [HttpPost("login")]
@@ -77,7 +77,7 @@ public class AuthController : ControllerBase
 
         await ConvertGuestSessionAsync(user.Id);
 
-        return Ok(CreateAuthResponse(user));
+        return Ok(await CreateAuthResponseAsync(user));
     }
 
     [Authorize]
@@ -96,19 +96,66 @@ public class AuthController : ControllerBase
             .AsNoTracking()
             .FirstOrDefaultAsync(user => user.Id == id);
 
-        return user is null
-            ? NotFound()
-            : Ok(new UserResponse(
-                user.Id,
-                user.FirstName,
-                user.LastName,
-                user.Role,
-                user.Phone,
-                user.Email,
-                user.Address));
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        int ordersCount = await GetOrdersCountAsync(user.Id);
+
+        return Ok(new UserResponse(
+            user.Id,
+            user.FirstName,
+            user.LastName,
+            user.Role,
+            user.Phone,
+            user.Email,
+            user.Address,
+            ordersCount));
     }
 
-    private AuthResponse CreateAuthResponse(User user)
+    [Authorize]
+    [HttpPut("me")]
+    public async Task<IActionResult> UpdateMe(UpdateUserRequest request)
+    {
+        string? userId =
+            User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userId, out int id))
+        {
+            return Unauthorized();
+        }
+
+        User? user = await _dbContext.Users
+            .FirstOrDefaultAsync(user => user.Id == id);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        user.FirstName = request.FirstName;
+        user.LastName = request.LastName;
+        user.Phone = request.Phone;
+        user.Email = request.Email;
+        user.Address = request.Address;
+
+        await _dbContext.SaveChangesAsync();
+
+        int ordersCount = await GetOrdersCountAsync(user.Id);
+
+        return Ok(new UserResponse(
+            user.Id,
+            user.FirstName,
+            user.LastName,
+            user.Role,
+            user.Phone,
+            user.Email,
+            user.Address,
+            ordersCount));
+    }
+
+    private async Task<AuthResponse> CreateAuthResponseAsync(User user)
     {
         int expiresMinutes =
             _configuration.GetValue("Jwt:ExpiresMinutes", 120);
@@ -138,6 +185,8 @@ public class AuthController : ControllerBase
             expires: expiresAt,
             signingCredentials: credentials);
 
+        int ordersCount = await GetOrdersCountAsync(user.Id);
+
         return new AuthResponse(
             new UserResponse(
                 user.Id,
@@ -146,9 +195,17 @@ public class AuthController : ControllerBase
                 user.Role,
                 user.Phone,
                 user.Email,
-                user.Address),
+                user.Address,
+                ordersCount),
             new JwtSecurityTokenHandler().WriteToken(token),
             expiresAt);
+    }
+
+    private Task<int> GetOrdersCountAsync(int userId)
+    {
+        return _dbContext.Orders.CountAsync(order =>
+            order.OwnerType == OwnerType.User &&
+            order.OwnerId == userId);
     }
 
     private async Task ConvertGuestSessionAsync(int userId)
@@ -260,6 +317,13 @@ public class AuthController : ControllerBase
         string Password,
         string? Address);
 
+    public record UpdateUserRequest(
+        string? FirstName,
+        string? LastName,
+        string? Phone,
+        string? Email,
+        string? Address);
+
     public record AuthResponse(
         UserResponse User,
         string Token,
@@ -272,5 +336,6 @@ public class AuthController : ControllerBase
         string? Role,
         string? Phone,
         string? Email,
-        string? Address);
+        string? Address,
+        int OrdersCount);
 }

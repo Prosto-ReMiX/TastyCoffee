@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using TastyCoffee.Models;
 using TastyCoffee.Services;
 using TastyCoffee.Views;
+using Xamarin.Forms;
 
 namespace TastyCoffee.ViewModels
 {
@@ -13,6 +15,14 @@ namespace TastyCoffee.ViewModels
 
         public ObservableCollection<ProductCardViewModel> Products { get; }
             = new ObservableCollection<ProductCardViewModel>();
+
+        public ICommand RefreshCommand { get; }
+
+        public FavoritesViewModel()
+        {
+            RefreshCommand =
+                new Command(async () => await LoadFavoritesAsync());
+        }
 
         public bool IsEmptyStateVisible
         {
@@ -63,11 +73,12 @@ namespace TastyCoffee.ViewModels
             catch
             {
                 Products.Clear();
+                IsOffline = true;
             }
             finally
             {
                 IsLoading = false;
-                IsEmptyStateVisible = Products.Count == 0;
+                IsEmptyStateVisible = !IsOffline && Products.Count == 0;
             }
         }
 

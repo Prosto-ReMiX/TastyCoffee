@@ -115,6 +115,35 @@ namespace TastyCoffee.Services
             return MapUser(response.User);
         }
 
+        public void Logout()
+        {
+            _jwtToken = null;
+            _guestSessionKey = null;
+        }
+
+        public async Task<User> UpdateProfileAsync(
+            string firstName,
+            string lastName,
+            string email,
+            string phone,
+            string address)
+        {
+            UserDto user =
+                await SendAsync<UserDto>(
+                    HttpMethod.Put,
+                    "api/auth/me",
+                    new UpdateProfileRequest
+                    {
+                        FirstName = firstName,
+                        LastName = lastName,
+                        Email = email,
+                        Phone = phone,
+                        Address = address
+                    });
+
+            return MapUser(user);
+        }
+
         public async Task<List<ApiProduct>> GetProductsAsync(int? categoryId = null)
         {
             string url = categoryId.HasValue
@@ -395,7 +424,8 @@ namespace TastyCoffee.Services
                 Role = role,
                 Phone = dto.Phone ?? string.Empty,
                 Email = dto.Email ?? string.Empty,
-                Address = dto.Address ?? string.Empty
+                Address = dto.Address ?? string.Empty,
+                OrdersCount = dto.OrdersCount
             };
         }
 
@@ -537,6 +567,19 @@ namespace TastyCoffee.Services
             public string Address { get; set; }
         }
 
+        private class UpdateProfileRequest
+        {
+            public string FirstName { get; set; }
+
+            public string LastName { get; set; }
+
+            public string Email { get; set; }
+
+            public string Phone { get; set; }
+
+            public string Address { get; set; }
+        }
+
         private class AuthResponseDto
         {
             public UserDto User { get; set; }
@@ -568,6 +611,8 @@ namespace TastyCoffee.Services
             public string Email { get; set; }
 
             public string Address { get; set; }
+
+            public int OrdersCount { get; set; }
         }
 
         private class ProductDto

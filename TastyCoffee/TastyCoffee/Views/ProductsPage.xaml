@@ -7,47 +7,58 @@
     Title="Каталог">
 
     <Grid Padding="16">
-        <Grid RowSpacing="14">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+        <Frame
+            Padding="24"
+            BackgroundColor="White"
+            CornerRadius="18"
+            HasShadow="False"
+            IsVisible="{Binding IsOffline}"
+            VerticalOptions="Center">
+            <StackLayout Spacing="16">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="22"
+                    HorizontalTextAlignment="Center"
+                    Text="Нет интернета"
+                    TextColor="Black" />
+                <Button
+                    BackgroundColor="Black"
+                    Command="{Binding RefreshCommand}"
+                    CornerRadius="14"
+                    FontAttributes="Bold"
+                    HeightRequest="52"
+                    Text="Обновить"
+                    TextColor="White" />
+            </StackLayout>
+        </Frame>
 
-            <Label
-                Grid.Row="0"
-                FontAttributes="Bold"
-                FontSize="26"
-                HorizontalOptions="Center"
-                Text="{Binding PageTitle}"
-                TextColor="Black" />
+        <Frame
+            Padding="12"
+            BackgroundColor="White"
+            CornerRadius="16"
+            HasShadow="False"
+            IsVisible="{Binding IsOnline}"
+            VerticalOptions="Start">
 
-            <Frame
-                Grid.Row="1"
-                Padding="12"
-                BackgroundColor="White"
-                CornerRadius="16"
-                HasShadow="False">
-
-                <StackLayout
-                    BindableLayout.ItemsSource="{Binding Categories}"
-                    Spacing="10">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Button
-                                BackgroundColor="{StaticResource PageBackgroundColor}"
-                                Command="{Binding SelectCommand}"
-                                ContentLayout="Left,12"
-                                CornerRadius="16"
-                                FontAttributes="Bold"
-                                FontSize="14"
-                                HeightRequest="48"
-                                ImageSource="{Binding Icon}"
-                                Text="{Binding Name}"
-                                TextColor="Black" />
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </StackLayout>
-            </Frame>
-        </Grid>
+            <StackLayout
+                BindableLayout.ItemsSource="{Binding Categories}"
+                Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Button
+                            BackgroundColor="{StaticResource PageBackgroundColor}"
+                            Command="{Binding SelectCommand}"
+                            ContentLayout="Left,12"
+                            CornerRadius="16"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            HeightRequest="48"
+                            ImageSource="{Binding Icon}"
+                            Text="{Binding Name}"
+                            TextColor="Black" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </StackLayout>
+        </Frame>
     </Grid>
 </ContentPage>

@@ -27,6 +27,8 @@ namespace TastyCoffee.Models
 
         public string Password { get; set; }
 
+        public int OrdersCount { get; set; }
+
         public string FullName => $"{FirstName} {LastName}";
     }
 }
